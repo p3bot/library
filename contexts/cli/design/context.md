@@ -151,9 +151,48 @@ Error: --visibility must be one of: public, private, unlisted
 
 Validate inputs before side effects fire. An error after a resource is created is harder to recover from than an error before.
 
+`valid_values` is the complete set: every listed value is accepted, and none is left out. A set the CLI's own schema defines, such as enum literals or the `--fields` set, is listed whatever its size. A set found in data, such as the candidates for an ambiguous input, is listed only when it fits a bound, and omitted otherwise, never truncated (see Ambiguous input).
+
+Details:
+
+When the agent needs facts beyond the message to act on an error, include `details`: an object of named facts, such as who holds a lock and when it expires, or the path that blocks the command. Keys are snake_case, unique, and never `code`, `accepted`, `retry_after`, or `fix`, whose labels are the block's own lines. Values are one-line strings, formatted as the CLI formats the same value elsewhere: RFC 3339 timestamps, the duration grammar. A list is one value joined with commas, so only a list whose items cannot contain a comma has a detail form; any other list stays out of `details`. Omit `details` when there are none. A fact the agent acts on belongs in the payload, never only in a stderr notice, which `--json` suppresses.
+
+In text, each fact is a labelled line after `Accepted` and `Retry after` and before `Fix`, so `Fix` stays last. The label is the key with its first letter capitalised and underscores as spaces, so `checkout_path` reads `Checkout path`:
+
+```
+Error: designs/store is locked by another checkout
+  Code:    LOCKED
+  Holder:  grant@laptop
+  Started: 2026-11-20T08:02:11+10:00
+  Expires: 2026-11-20T10:02:11+10:00
+  Fix:     wait until 2026-11-20T10:02:11+10:00, or <cli> lock release designs/store --force
+```
+
+```json
+{"status":"error","error":{"code":"LOCKED","message":"designs/store is locked by another checkout","fix":"wait until 2026-11-20T10:02:11+10:00, or <cli> lock release designs/store --force","details":{"holder":"grant@laptop","started":"2026-11-20T08:02:11+10:00","expires":"2026-11-20T10:02:11+10:00"},"transient":false}}
+```
+
+Ambiguous input:
+
+When a name, prefix, or fragment matches more than one item, fail with `AMBIGUOUS` and never guess. List the candidates in `valid_values`, best match first. Each candidate is a form the CLI accepts as that input and resolves to exactly that item, so retrying with one is mechanical. List at most 10. When more match, omit `valid_values`, report the count as a `matches` detail, and make `fix` say how to narrow the input. With interactive mode on, the CLI MAY offer the candidates as a menu instead (Rule 1).
+
+```
+Error: ambiguous document "store": 2 matches
+  Code:     AMBIGUOUS
+  Accepted: designs/store, designs/store-lock
+  Fix:      <cli> get <one of the accepted values>
+```
+
+```
+Error: ambiguous document "s": 37 matches
+  Code:    AMBIGUOUS
+  Matches: 37
+  Fix:     <cli> get <a longer fragment or the full path>
+```
+
 Canonical codes:
 
-Every CLI uses these codes for these conditions, with this exit code and `transient` value. A code outside this table is a domain code: it is specific to one CLI, and the CLI gives it an exit code from the Rule 4 taxonomy.
+Every CLI uses these codes for these conditions, with this exit code and `transient` value. A condition any CLI can meet, whatever its domain, has a canonical code. A code outside this table is a domain code. It belongs to the package that raises it, the CLI's own or a shared module the CLI calls, and that owner gives it an exit code from the Rule 4 taxonomy. A CLI returns a shared module's coded errors unchanged and never declares their codes again, so every CLI reports the condition with the same code, exit code, fix, and details.
 
 The skill does not list error codes. Each error teaches itself through `fix` and `transient` at the moment it occurs. A domain code goes in the skill's contract only when the agent must act differently from what its `fix` says.
 
@@ -164,6 +203,7 @@ The skill does not list error codes. Each error teaches itself through `fix` and
 | `ENV_REQUIRED` | 2 | false | Required environment variable unset |
 | `OUTPUT_REQUIRED` | 2 | false | Binary output under `--json` without `--output` (Rule 14) |
 | `INVALID_FIELDS` | 2 | false | Unknown `--fields` name; `valid_values` lists the field set |
+| `AMBIGUOUS` | 2 | false | A name, prefix, or fragment matches more than one item (Ambiguous input) |
 | `INVALID_COLOR` | 2 | false | `--color` outside `auto`, `always`, `never` |
 | `BAD_REQUEST` | 2 | false | Upstream rejected the request as malformed |
 | `AGENT_UNKNOWN` | 2 | false | `skill install` or `uninstall` named an agent the catalog does not know (Rule 10) |
