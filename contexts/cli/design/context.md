@@ -79,21 +79,36 @@ Failure:
 {"status":"error","error":{"code":"AUTH_EXPIRED","message":"API token has expired","fix":"<cli> auth refresh","transient":false}}
 ```
 
-Warnings are optional and used for non-fatal conditions the agent can act on programmatically (deprecated flags, partial success on batch operations). Omit the `warnings` key entirely when empty. When present, each entry has the same shape as an error minus `transient` and `valid_values`:
+Warnings are optional and used for non-fatal conditions the agent can act on programmatically (deprecated flags, an item of a multi-item command that needed no action). Omit the `warnings` key entirely when empty. When present, each entry has the same shape as an error minus `transient` and `valid_values`:
 
 ```json
 {"status":"ok","data":[{"id":"post_a"},{"id":"post_b"}],"warnings":[{"code":"FLAG_DEPRECATED","message":"--max-results is deprecated, use --limit","fix":"<cli> posts list --limit=10"}]}
 ```
 
+Per-item results:
+
+A command that acts on several items continues past a failed item and reports every item's result in `data`. A failed item's result carries its own `error`, with the same shape as the envelope's `error`. The exit code picks the envelope, so `status` and the exit code always agree:
+
+- Every item's outcome is acceptable and the command exits 0: `status: ok`, with a warning for each outcome the agent should know about.
+- Any item failed and the command exits non-zero: `status: error`. `error` holds the overall failure, `data` holds every item's result, and `warnings` may ride alongside.
+
+The overall failure is the failed item's own error, code and exit, when one item was requested. With several, it is `PARTIAL_FAILURE`, exit 1: its `message` counts the failures and its `fix` names the items to retry or repair. When every failed item is transient, the overall failure keeps the retry signal instead: their shared code when they have one, otherwise `UPSTREAM_ERROR`, exit 75. A CLI MAY also use a code every failed item shares when one action fixes them all.
+
+```json
+{"status":"error","error":{"code":"PARTIAL_FAILURE","message":"1 of 2 posts not deleted","fix":"resolve post_b's error, then <cli> posts delete post_b","transient":false},"data":[{"id":"post_a","deleted":true},{"id":"post_b","error":{"code":"PERMISSION_DENIED","message":"post_b belongs to another user","fix":"ask the owner of post_b to delete it","transient":false}}]}
+```
+
+In text mode, the item results go to stdout as they would on success, and the error goes to stderr.
+
 Rules around the envelope:
 
-- `status` is the string `ok` or `error`. A success always carries `data`; a failure always carries `error`.
+- `status` is the string `ok` or `error`. A success always carries `data`; a failure always carries `error`, and may carry `data` and `warnings` (Per-item results).
 - stdout carries only the JSON envelope. Nothing else.
 - stderr carries diagnostics, prompts, progress, log lines, debug output.
 - Parsers MUST ignore unknown fields anywhere in the response — at the envelope root and inside `data`, `error`, and `warnings` entries. This is the contract that makes additive changes (Rule 12) and `--verbose` field additions (Rule 9) safe; an agent that fails on unrecognised keys converts every minor version bump or verbose invocation into a break.
 - ANSI escape codes never appear in stdout under `--json`.
 - Under `--json`, `--version` emits `data: {"version": "<semver>"}` and help emits `data: {"help": "<text>"}`, so neither puts prose on stdout.
-- Paginated responses include `next` at the envelope root (sibling to `data`) as an opaque cursor token. Omit `next` when no more pages exist:
+- Paginated responses include `next` at the envelope root (sibling to `data`) as an opaque cursor token. Omit `next` when no more pages exist. A failure never carries `next`:
 
   ```json
   {"status":"ok","data":[{"id":"post_a"},{"id":"post_b"}],"next":"eyJvZmZzZXQiOjJ9"}
@@ -221,11 +236,12 @@ The skill does not list error codes. Each error teaches itself through `fix` and
 | `WAIT_TIMEOUT` | 75 | true | `--wait` reached `--timeout`; the job ID stays in the response (Rule 11) |
 | `CATALOG_UNAVAILABLE` | 75 | true | Agent catalog could not be loaded (Rule 10) |
 | `UNKNOWN` | 1 | false | Failure the CLI could not classify; do not retry blindly |
+| `PARTIAL_FAILURE` | 1 | false | Some items of a multi-item command failed; `data` holds every item's result (Rule 3) |
 | `UPSTREAM_REJECTED` | 1 | false | Upstream refused the request for a reason not covered above |
 | `CATALOG_INVALID` | 1 | false | Agent catalog loaded but failed validation |
 | `CONFIG_INVALID` | 78 | false | Config file, profile store, or CLI-owned env var is malformed |
 
-Warning codes ride in `warnings` on a success (exit 0):
+Warning codes ride in `warnings`, on a success (exit 0) or beside a per-item failure (Rule 3):
 
 | Code | Condition |
 | --- | --- |

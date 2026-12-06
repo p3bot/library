@@ -278,7 +278,7 @@ contexts: {
 	}
 	"cli/design": {
 		module:      "github.com/p3bot/library/contexts/cli/design@v1"
-		version:     "v1.3.0"
+		version:     "v1.4.0"
 		description: "p3bot guide to agent-first CLIs: designing and auditing command-line tools"
 		tags: ["cli", "design", "agents", "guide"]
 	}
