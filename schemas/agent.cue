@@ -21,12 +21,14 @@ package schemas
 	// With no print fragment, command carries {{.prompt}}.
 	command: string & !=""
 
-	// Binary name for auto-detection and {{.bin}} placeholder
+	// Binary name for auto-detection and {{.bin}} placeholder.
+	// A joined recipe sets it too, as the launch fallback when start's
+	// catalog does not know the agentdex id.
 	bin?: string & !=""
 
 	// Agentdex catalog id of the product this recipe launches.
-	// Omit for custom or uncatalogued agents. When set, start resolves
-	// bin and live models from agentdex at launch.
+	// Omit for custom or uncatalogued agents. When start's catalog knows
+	// the id, the catalog's binary and live models win over bin.
 	agentdex?: string & =~"^[a-z0-9]+(-[a-z0-9]+)*$"
 
 	// Model configuration

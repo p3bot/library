@@ -188,8 +188,8 @@ A library agent is a launch recipe (invocation). agentdex catalogs the outside o
 **Fields:**
 
 - `command` (string, required) - Command template with placeholders
-- `bin` (string, optional) - Binary name for auto-detection and `{{.bin}}` placeholder
-- `agentdex` (string, optional) - agentdex catalog id of the product the recipe launches (`^[a-z0-9]+(-[a-z0-9]+)*$`). Omit for custom or uncatalogued agents. When set, start resolves bin and live models from agentdex at launch
+- `bin` (string, optional) - Binary name for auto-detection and `{{.bin}}` placeholder. Joined recipes set it as the launch fallback
+- `agentdex` (string, optional) - agentdex catalog id of the product the recipe launches (`^[a-z0-9]+(-[a-z0-9]+)*$`). Omit for custom or uncatalogued agents. When start's catalog knows the id, the catalog's binary and live models win over `bin`
 - `description` (string, optional) - Human-readable description
 - `tags` ([]string, optional) - Tags for categorization/search
 - `default_model` (string, optional) - Default model when `--model` not specified
@@ -199,7 +199,7 @@ A library agent is a launch recipe (invocation). agentdex catalogs the outside o
 
 **Agent Placeholders:**
 
-- `{{.bin}}` - Binary name substituted at launch. Unjoined recipes take it from `bin`. Joined recipes still use the placeholder; start fills it from agentdex. The schema does not define precedence when both fields are set
+- `{{.bin}}` - Binary name substituted at launch. Unjoined recipes take it from `bin`. Joined recipes take the catalog's binary when start's catalog knows the id, and otherwise `bin` (see Joined recipes)
 - `{{.model}}` - Resolved model identifier; may be empty. Optional `--model` flags use `{{if .model}}` with the leading space inside the if (`{{.bin}}{{if .model}} --model {{.model}}{{end}}`). Do not wrap positional required `{{.model}}` operands
 - `{{.prompt}}` - Composed prompt (from UTD resolution). `flags.print` carries this word when that fragment exists, and `command` then omits `{{.prompt}}`. With no print fragment, `command` carries `{{.prompt}}`
 - `{{.role}}` - Role content (inline); may be empty (`--role none`). Optional role flags use `{{if .role}}` with the leading space inside the if
@@ -212,9 +212,14 @@ A library agent is a launch recipe (invocation). agentdex catalogs the outside o
 - `bin` must not be empty if provided
 - `agentdex` must match `^[a-z0-9]+(-[a-z0-9]+)*$` if provided
 - Tags must match pattern `[a-z0-9]+(-[a-z0-9]+)*`
-- `agentdex` and `bin` are independent: command-only agents (echo, wrappers) remain valid; joined recipes may omit `bin`; unjoined agents may still set `bin`. This is policy, not a CUE oneOf
+- A joined recipe sets both `agentdex` and `bin`. This is policy, not a CUE constraint, so recipes outside the library that omit `bin` still validate. Command-only agents (echo, wrappers) set neither, and unjoined agents may set `bin`
 - `models` and `default_model` are unconstrained relative to `agentdex`
 - `session_locator`, when set, is a non-empty list of non-empty strings, and no key contains a newline
+
+**Joined recipes:**
+
+- When start's catalog knows the `agentdex` id, the catalog's binary wins and `bin` is not used
+- start releases before the embedded agent catalog reject an id they do not know. Later releases launch the recipe's `bin` from PATH and warn
 
 ### #Task
 

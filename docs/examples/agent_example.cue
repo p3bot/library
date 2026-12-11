@@ -3,9 +3,10 @@ package schemas
 // Examples demonstrating agent configurations
 // Agents are command templates that launch AI CLI tools
 
-// Example 1: Joined recipe — agentdex catalog id, no bin, CLI-alias models
+// Example 1: Joined recipe — agentdex catalog id plus bin, CLI-alias models
 agents: "claude-code/interactive": {
 	agentdex:      "claude-code"
+	bin:           "claude"
 	command:       "{{.bin}}{{if .model}} --model {{.model}}{{end}}{{if .role}} --append-system-prompt {{.role}}{{end}} {{.prompt}}"
 	description:   "Claude Code by Anthropic"
 	default_model: "sonnet"
@@ -73,6 +74,7 @@ agents: "openai": {
 // Example 8: Flag table. The print fragment carries the prompt, so command omits {{.prompt}}.
 agents: "claude-code": {
 	agentdex:      "claude-code"
+	bin:           "claude"
 	command:       "{{.bin}}{{if .model}} --model {{.model}}{{end}}{{.permission}}{{if .role_file}} --system-prompt-file {{.role_file}}{{end}}{{.effort}}{{.output}}{{.resume}}{{.print}}"
 	description:   "Claude Code by Anthropic"
 	default_model: "sonnet"
