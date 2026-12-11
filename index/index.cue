@@ -284,9 +284,9 @@ contexts: {
 	}
 	"golang/design/cli": {
 		module:      "github.com/p3bot/library/contexts/golang/design/cli@v1"
-		version:     "v1.2.0"
-		description: "p3bot Go CLI guide: architecture, patterns, and conventions for command-line tools"
-		tags: ["golang", "design", "cli", "go", "guide"]
+		version:     "v1.3.0"
+		description: "p3bot Go CLI guide on the x module: architecture, patterns, and conventions for command-line tools"
+		tags: ["golang", "design", "cli", "go", "guide", "clikit"]
 	}
 	"golang/design/cli-skill": {
 		module:      "github.com/p3bot/library/contexts/golang/design/cli-skill@v1"
