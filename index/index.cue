@@ -278,7 +278,7 @@ contexts: {
 	}
 	"cli/design": {
 		module:      "github.com/p3bot/library/contexts/cli/design@v1"
-		version:     "v1.4.0"
+		version:     "v1.5.0"
 		description: "p3bot guide to agent-first CLIs: designing and auditing command-line tools"
 		tags: ["cli", "design", "agents", "guide"]
 	}
@@ -290,7 +290,7 @@ contexts: {
 	}
 	"golang/design/cli-skill": {
 		module:      "github.com/p3bot/library/contexts/golang/design/cli-skill@v1"
-		version:     "v1.0.0"
+		version:     "v1.1.0"
 		description: "p3bot Go CLI guide: implementing an embedded agent skill with install, list, and uninstall"
 		tags: ["golang", "design", "cli-skill", "cli", "go", "skill", "guide"]
 	}

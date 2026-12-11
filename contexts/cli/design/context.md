@@ -2,7 +2,7 @@
 
 The p3bot guide for designing or refactoring CLIs. Apply when generating a new p3bot CLI or auditing an existing one.
 
-A CLI that ships an agent skill uses p3bot tooling: agentdex resolves agent skills roots and start serves the skill writing guide (Rule 10).
+A CLI that ships an agent skill uses p3bot tooling: the p3bot agent catalog resolves agent skills roots and start serves the skill writing guide (Rule 10).
 
 In scope: command-based CLIs with subcommands, flags, and well-defined output.
 
@@ -234,7 +234,7 @@ The skill does not list error codes. Each error teaches itself through `fix` and
 | `RATE_LIMITED` | 75 | true | Upstream quota hit; `retry_after` when known |
 | `UPSTREAM_ERROR` | 75 | true | Upstream failed transiently (timeout, unavailable, 5xx) |
 | `WAIT_TIMEOUT` | 75 | true | `--wait` reached `--timeout`; the job ID stays in the response (Rule 11) |
-| `CATALOG_UNAVAILABLE` | 75 | true | Agent catalog could not be loaded (Rule 10) |
+| `CATALOG_UNAVAILABLE` | 75 | true | Agent catalog could not be loaded |
 | `UNKNOWN` | 1 | false | Failure the CLI could not classify; do not retry blindly |
 | `PARTIAL_FAILURE` | 1 | false | Some items of a multi-item command failed; `data` holds every item's result (Rule 3) |
 | `UPSTREAM_REJECTED` | 1 | false | Upstream refused the request for a reason not covered above |
@@ -456,12 +456,11 @@ The `skill` commands have no JSON mode: an agent reads their text directly. `--j
 
 Agent resolution:
 
-- Resolve skills roots from the agentdex catalog (https://github.com/p3bot/agentdex): its library in Go, its `agentdex` binary from other languages. Never hardcode product paths
+- Resolve skills roots from the p3bot agent catalog, `skill/catalog/agents.json` in `github.com/p3bot/x`, embedded in the binary so resolution needs no network. A Go CLI uses x's `skill` package. Never hardcode product paths
 - No agent arguments: every installed agent that has a skills concept, at its primary root
 - Named agents: the agent's native root, else the shared agents root. Named agents resolve even when not installed
 - An unknown agent, an agent without a skills concept, a named agent without a writable root, or an empty default set is a usage error (exit 2)
 - A root shared by several agents is written once. Output is sorted by path
-- When the catalog is unavailable or invalid, the `fix` points to `<cli> skill` and a manual copy into the agent's skills directory
 
 Install safety:
 
