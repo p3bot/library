@@ -35,8 +35,10 @@ Notes:
 Validate the index module by running cue vet and asserting the non-TTY
 default-resolution contract: every bin appearing in two or more agent index
 entries must have at least one entry whose key ends `/interactive` or has no
-slash. The contract check is computed in pure CUE so the script has no
-dependencies beyond the CUE CLI.
+slash. It also asserts that every agent entry's `bin` equals the `bin` its
+recipe module exports; a recipe that sets no `bin` fails. Recipes are read
+from the repository root whatever the index-dir. The checks are computed in
+CUE so the script has no dependencies beyond the CUE CLI.
 
 Usage: validate-index [<index-dir>]
 
@@ -51,7 +53,7 @@ Examples:
 
 Notes:
 
-- Exits non-zero on cue vet failure or any contract violation
+- Exits non-zero on cue vet failure, any contract violation, or any bin mismatch
 - Violations print as JSON listing each offending bin and the keys involved
 - See docs/agent-patterns.md for the contract rationale
 

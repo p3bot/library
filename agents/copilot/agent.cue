@@ -4,6 +4,7 @@ import "github.com/p3bot/library/schemas@v1"
 
 agent: schemas.#Agent & {
 	agentdex:      "copilot"
+	bin:           "copilot"
 	command:       "{{.bin}}{{if .model}} --model {{.model}}{{end}}{{.permission}}{{.effort}}{{.output}}{{.resume}}{{.print}}"
 	description:   "GitHub Copilot CLI - agentic coding assistant"
 	default_model: "sonnet"

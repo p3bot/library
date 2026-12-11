@@ -8,7 +8,7 @@ agents: [string]: schemas.#IndexEntry
 agents: {
 	"claude-code": {
 		module:      "github.com/p3bot/library/agents/claude-code@v1"
-		version:     "v1.0.0"
+		version:     "v1.1.0"
 		description: "Claude Code by Anthropic - agentic coding assistant"
 		bin:         "claude"
 		tags: ["claude-code", "anthropic", "claude", "coding", "agent"]
@@ -57,35 +57,35 @@ agents: {
 	}
 	"copilot": {
 		module:      "github.com/p3bot/library/agents/copilot@v1"
-		version:     "v1.0.0"
+		version:     "v1.1.0"
 		description: "GitHub Copilot CLI - agentic coding assistant"
 		bin:         "copilot"
 		tags: ["github", "copilot", "coding", "agent"]
 	}
 	"grok": {
 		module:      "github.com/p3bot/library/agents/grok@v1"
-		version:     "v1.0.0"
+		version:     "v1.1.0"
 		description: "Grok Build TUI by xAI - agentic coding assistant"
 		bin:         "grok"
 		tags: ["xai", "grok", "coding", "agent"]
 	}
 	"agy": {
 		module:      "github.com/p3bot/library/agents/agy@v1"
-		version:     "v1.0.0"
+		version:     "v1.1.0"
 		description: "Antigravity CLI by Google - agentic coding assistant"
 		bin:         "agy"
 		tags: ["google", "agy", "antigravity", "coding", "agent"]
 	}
 	"hotseat/grok": {
 		module:      "github.com/p3bot/library/agents/hotseat/grok@v1"
-		version:     "v1.0.1"
+		version:     "v1.1.0"
 		description: "Hotseat member launch of Grok Build"
 		bin:         "grok"
 		tags: ["hotseat", "grok", "xai", "coding", "agent", "member"]
 	}
 	"hotseat/claude": {
 		module:      "github.com/p3bot/library/agents/hotseat/claude@v1"
-		version:     "v1.0.1"
+		version:     "v1.1.0"
 		description: "Hotseat member launch of Claude Code"
 		bin:         "claude"
 		tags: ["hotseat", "claude", "claude-code", "anthropic", "coding", "agent", "member"]

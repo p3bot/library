@@ -4,6 +4,7 @@ import "github.com/p3bot/library/schemas@v1"
 
 agent: schemas.#Agent & {
 	agentdex:      "claude-code"
+	bin:           "claude"
 	command:       "{{.bin}}{{if .model}} --model {{.model}}{{end}}{{.permission}}{{if .role_file}} --system-prompt-file {{.role_file}}{{end}}{{.effort}}{{.output}}{{.resume}}{{.print}}"
 	description:   "Claude Code by Anthropic - agentic coding assistant"
 	default_model: "sonnet"

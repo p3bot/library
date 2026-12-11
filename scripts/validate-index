@@ -19,8 +19,12 @@ index entries must have at least one entry whose key ends '/interactive'
 or has no slash (a bare-name entry). The start CLI uses this rule as a
 tiebreaker when no human is available to choose a variant.
 
-The contract check is computed in pure CUE so the script has no
-dependencies beyond the CUE CLI.
+It also asserts that every agent entry's bin equals the bin its recipe
+module exports, read from the recipe directory under the repository root.
+A recipe that sets no bin fails.
+
+The checks are computed in CUE so the script has no dependencies beyond
+the CUE CLI.
 
 Dependencies:
   cue   The CUE CLI tool
@@ -164,5 +168,54 @@ if [[ "${trimmed}" != "[]" ]]; then
   exit 1
 fi
 log_success "Every multi-variant bin has an /interactive or bare-name entry"
+
+log_heading "Index and Recipe bin Agreement"
+
+declare module_prefix="github.com/p3bot/library/"
+declare entries
+if ! entries="$(cd "${index_path}" && cue eval index.cue - -e lines --out text <<CUE
+package ${package_name}
+
+import "strings"
+
+lines: strings.Join([for k, e in agents {"\(k)\t\(e.module)\t\(e.bin)"}], "\n")
+CUE
+)"; then
+  log_failure "Failed to list agent entries"
+  exit 1
+fi
+
+declare -i mismatches=0
+declare key module index_bin recipe_dir recipe_bin
+while IFS=$'\t' read -r key module index_bin; do
+  [[ -z "${key}" ]] && continue
+  if [[ "${module}" != "${module_prefix}"* ]]; then
+    log_failure "${key}: module '${module}' is outside '${module_prefix}'"
+    mismatches+=1
+    continue
+  fi
+  recipe_dir="${module#"${module_prefix}"}"
+  recipe_dir="${REPO_ROOT}/${recipe_dir%@*}"
+  if [[ ! -f "${recipe_dir}/agent.cue" ]]; then
+    log_failure "${key}: recipe not found at '${recipe_dir}/agent.cue'"
+    mismatches+=1
+    continue
+  fi
+  if ! recipe_bin="$(cd "${recipe_dir}" && cue export agent.cue -e '*agent.bin | ""' --out text)"; then
+    log_failure "${key}: failed to export recipe bin"
+    mismatches+=1
+    continue
+  fi
+  if [[ "${recipe_bin}" != "${index_bin}" ]]; then
+    log_failure "${key}: index bin '${index_bin}' differs from recipe bin '${recipe_bin:-<unset>}'"
+    mismatches+=1
+  fi
+done <<<"${entries}"
+
+if (( mismatches > 0 )); then
+  log_message "Set the recipe's bin and the index entry's bin to the same binary."
+  exit 1
+fi
+log_success "Every agent entry's bin matches its recipe"
 
 log_done

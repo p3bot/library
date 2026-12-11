@@ -81,7 +81,7 @@ Schema fields:
 | command | yes | string | Shell command template with placeholders |
 | description | yes | string | Brief description of the agent |
 | tags | no | list | Kebab-case keywords for discovery |
-| bin | no | string | Binary name for auto-detection and `{{.bin}}` when unjoined |
+| bin | no | string | Binary name for auto-detection and `{{.bin}}`. Joined recipes set it as the launch fallback |
 | agentdex | no | string | agentdex catalog id of the product this recipe launches. Omit for custom or uncatalogued agents |
 | default_model | no | string | Default model alias (must be a key in models) |
 | models | no | map | CLI aliases (joined) or short alias to full model identifier (unjoined) |
@@ -92,7 +92,7 @@ Command template placeholders:
 
 | Placeholder | Purpose |
 | --- | --- |
-| `{{.bin}}` | Binary name at launch. Unjoined recipes take it from `bin`. Joined recipes still use the placeholder; start fills it from agentdex. The schema does not define precedence when both fields are set |
+| `{{.bin}}` | Binary name at launch. Unjoined recipes take it from `bin`. Joined recipes take the catalog's binary when start's catalog knows the id, and otherwise `bin` |
 | `{{.model}}` | Resolved model identifier; may be empty |
 | `{{.prompt}}` | Task prompt. In `command` only when the module has no `flags.print`. When `flags.print` is set, that fragment carries the prompt word and `command` omits `{{.prompt}}` |
 | `{{.role}}` | Role prompt content (inline); may be empty |
@@ -121,7 +121,7 @@ start assembles each fragment with a leading space. The command places the slots
 
 `{{.role}}` in that line is the guarded role fragment, not a flags slot. Omit it when the product has no role flag. A module with no `flags.print` keeps `{{.prompt}}` in `command`.
 
-Joined flag module. Catalog id, no `bin`, prompt only in `flags.print`:
+Joined flag module. Catalog id and `bin`, prompt only in `flags.print`:
 
 ```cue
 package <leaf>
@@ -130,6 +130,7 @@ import "github.com/p3bot/library/schemas@v1"
 
 agent: schemas.#Agent & {
 	agentdex:      "<catalog-id>"
+	bin:           "<binary>"
 	command:       "{{.bin}}{{if .model}} --model {{.model}}{{end}}{{.permission}}{{.effort}}{{.output}}{{.resume}}{{.print}}"
 	description:   "<description>"
 	default_model: "<default-alias>"
@@ -192,6 +193,10 @@ agent: schemas.#Agent & {
 
 `agentdex` must match `^[a-z0-9]+(-[a-z0-9]+)*$` (for example `claude-code`). The schema does not check that the id exists in the catalog. Omit `default_model` and `models` when start should use live agentdex models only, as Grok does. Copilot and Antigravity set `default_model` and omit `models`; start passes that word through.
 
+A joined recipe sets both `agentdex` and `bin`, and `bin` equals the binary in the recipe's index entry. When start's catalog knows the id, the catalog's binary wins and `bin` is not used. start releases before the embedded agent catalog reject an id they do not know. Later releases launch the recipe's `bin` from PATH and warn.
+
+Release order for a new catalog id: the id lands in the x `skill` module's `agents.json`, then a `skill` release, then a start release that embeds it. Only then may a library recipe reference it.
+
 Unjoined custom (command-only, or `bin` without a catalog id):
 
 ```cue
@@ -205,7 +210,7 @@ agent: schemas.#Agent & {
 }
 ```
 
-Add `bin` when the wrapper is on PATH and the command uses `{{.bin}}`. `agentdex` and `bin` are independent: joined recipes may omit `bin`; unjoined agents may still set it.
+Add `bin` when the wrapper is on PATH and the command uses `{{.bin}}`.
 
 cue.mod/module.cue depends only on the schemas module. Pin a schemas version that includes `#Agent.flags` (`v1.7.0` or later). A module with no `flags` field still validates against that schema:
 
