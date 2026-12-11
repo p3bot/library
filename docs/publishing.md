@@ -37,10 +37,10 @@ Do not proceed if validation fails.
 
 The remote is the only source of truth for what is already published. Never read local tags for this. Never take the next version from `scripts/publish-index`.
 
-Find the latest published tag for each module:
+Find the latest published tag for each module. The pattern glob also matches tags of modules nested under `<path>`, so keep only `<path>/<version>`:
 
 ```bash
-git ls-remote --tags origin "refs/tags/<category>/<path>/*" | sed 's|.*/||' | sort -V | tail -1
+git ls-remote --tags origin "refs/tags/<category>/<path>/*" | grep -E "refs/tags/<category>/<path>/v[0-9]+\.[0-9]+\.[0-9]+$" | sed 's|.*/||' | sort -V | tail -1
 ```
 
 Find the latest index tag:
