@@ -74,6 +74,7 @@ Finding kinds:
 - When you need an owner decision in a discussion launch, send the `ask` and also your best stance, `object` when you cannot accept the proposal. The discussion does not wait for the answer
 - Do not send a stance outside your own discussion launch
 - Do not pass in a fix launch
+- A stance and a `pass` open with a one-line lead, defined under Findings in the hotseat member role
 - As acting seat, do not send `done` while a finding is unsettled, except for the report after a `deadlock`
 
 ## Addressing

@@ -64,6 +64,13 @@ Finding kinds:
 - When you need an owner decision in a discussion launch, send the `ask` and also your best stance, `object` when you cannot accept the proposal. The discussion does not wait for the answer
 - Do not send a stance outside your own discussion launch
 - Do not pass in a fix launch
+- Open a stance or a `pass` with its one-line lead, without bold. Put any detail after a blank line
+  - `Propose: <the change and why>`, then the full proposal text, which the fix is applied from
+  - `Dismiss: <why no change>`
+  - `Agree: <reason>`
+  - `Object: <reason>`
+  - `Stand: <reason>`
+  - `Pass: <the answer wanted>`
 
 ## Acting seat
 

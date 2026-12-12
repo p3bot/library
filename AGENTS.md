@@ -158,7 +158,7 @@ The per-item finding template (history in `docs/item-by-item-template.md`) is co
 - `tasks/review/multi-agent/orchestrator/task.md`
 - `skills/finding/one-by-one/SKILL.md`
 
-The hotseat review tasks carry an adapted copy for the finding protocol: one Proposal in place of Decision, Options, and Recommendation, and no prompt. Carry a template change into them too:
+The hotseat review tasks carry an adapted copy for the finding protocol, with their own layout for a rendered page: title heading, field list, Issue, and one Proposal, and no prompt. Keep these two in step with each other. Carry a change to the shared template's writing rules into them, not its layout:
 
 - `tasks/hotseat/pre-commit/review/task.md`
 - `tasks/hotseat/ticket/review/task.md`

@@ -224,7 +224,7 @@ roles: {
 	}
 	"hotseat/member": {
 		module:      "github.com/p3bot/library/roles/hotseat/member@v1"
-		version:     "v1.6.0"
+		version:     "v1.7.0"
 		description: "Hotseat chat member: join, speech, kinds, finding discussion, and the acting seat"
 		tags: ["hotseat", "member", "chat"]
 	}
@@ -326,7 +326,7 @@ contexts: {
 	}
 	"hotseat/bus": {
 		module:      "github.com/p3bot/library/contexts/hotseat/bus@v1"
-		version:     "v1.5.0"
+		version:     "v1.6.0"
 		description: "Hotseat chat commands, exit status, kind tokens, finding discussion rules, and who a message names"
 		tags: ["hotseat", "bus", "chat"]
 	}
@@ -536,7 +536,7 @@ tasks: {
 	}
 	"hotseat/ticket/review": {
 		module:      "github.com/p3bot/library/tasks/hotseat/ticket/review@v1"
-		version:     "v1.5.0"
+		version:     "v1.6.0"
 		description: "Parallel review of one ticket document, each finding discussed and fixed by agreement, then one satisfaction pass over the fixes"
 		tags: ["hotseat", "ticket", "review"]
 	}
@@ -548,7 +548,7 @@ tasks: {
 	}
 	"hotseat/pre-commit/review": {
 		module:      "github.com/p3bot/library/tasks/hotseat/pre-commit/review@v1"
-		version:     "v1.4.0"
+		version:     "v1.5.0"
 		description: "Parallel pre-commit diff review, each finding discussed and fixed by agreement, then one satisfaction pass over the fixes"
 		tags: ["hotseat", "pre-commit", "review"]
 	}

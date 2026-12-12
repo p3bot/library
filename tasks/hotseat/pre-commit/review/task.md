@@ -298,10 +298,10 @@ Purpose: Assess whether the interface the end user or end agent consumes matches
 
 A finding is read by members who have not opened the code, and the discussion settles on its proposal. The bar: a member can restate the problem in their own words after reading it once. A finding that fails this has failed, however accurate it is.
 
-Open with the smallest concrete instance that shows the problem, then explain it. Four moves, in order:
+Issue opens with the smallest concrete instance that shows the problem, then explains it. Four moves, in order, each stated once:
 
 1. Establish what correct looks like and show the break against it. Where the code runs, that is a command and its output, a call and its return, or a request and its response, with the expected value alongside: `ParseDuration("500ms") → 0s (want 500ms)`. Where the change is structural and produces no output, it is the scenario it would break, in plain language. Contrast two cases when the behaviour is conditional
-2. Give the Simple Explanation: one or two sentences in everyday language naming the problem
+2. Name the problem in one or two sentences of everyday language
 3. Say what causes it, in the same terms
 4. Say what it costs
 
@@ -315,23 +315,19 @@ Writing rules:
 - The Proposal is one solution, stated as the change the finder will apply. Name a rejected alternative only when the choice is not obvious
 
 ```
-<short title>
+### <short title>
 
-Severity: <critical | high | medium | low>
-Category: <e.g. Security, Correctness>
-Location: <file:line>
+- Severity: <critical | high | medium | low>
+- Category: <e.g. Security, Correctness>
+- Location: <file:line>
+
+#### Issue
 
 <the smallest concrete instance, or the scenario the change breaks where nothing runs>
 
-Simple Explanation
+<continuous prose: the problem in everyday language, its cause, and its cost>
 
-<one or two sentences naming the problem in everyday language>
-
-Details
-
-<continuous prose: what causes it and what it costs>
-
-Proposal
+#### Proposal
 
 <the one change to apply, and one clause on why it is the principled long-term solution>
 ```
