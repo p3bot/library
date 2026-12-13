@@ -17,11 +17,11 @@ The acting seat runs `git status` and picks one diff command for the whole set:
 - `git diff HEAD` for both
 - `git diff <default>` when the ticket's work is committed on a branch, which also covers any working tree changes
 
-Untracked files that `git status` lists are part of the diff. The seat names them in the phase text.
+Untracked files that `git status` lists are part of the diff. The seat names them in the `turn` body.
 
 The seat sends one parallel review `turn` to every name `hotseat chat members <chat>` returns, including itself.
 
-The first line is `mode: parallel`. The phase text names the diff command and says: run the Review section of the instructions against that diff. Do not edit the diff.
+The `turn` is parallel. Its heading is `## Phase 1: review`. The body names the diff command and says: run the Review section of the instructions against that diff. Do not edit the diff.
 
 Send each issue as its own `finding`, addressed to every roster name, with `--re` set to the `turn`'s `seq`. Tests, comments, and documentation are findings too. Use the Finding Template. An issue written only in the `say` gets no discussion and is not fixed. An `info` item is the exception: it goes in the report only.
 
@@ -40,7 +40,7 @@ The follow-up prompt for the review set carries `fixed: <n>`.
 - `fixed: 0`: go to Phase 4
 - Any other count: the seat sends one parallel satisfaction `turn` to every roster name, including itself
 
-The first line is `mode: parallel`. Each member re-reads only the lines the fixes touched, and runs the project's formatters and linters on those files in check mode. This is not a second full review. Send `clean` as a `say` to the seat, or one regression as a `finding` addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. A violation a formatter or linter reports is a regression `finding`, not a direct fix. A regression goes through the same discussion and fix.
+The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Each member re-reads only the lines the fixes touched, and runs the project's formatters and linters on those files in check mode. This is not a second full review. Send `clean` as a `say` to the seat, or one regression as a `finding` addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. A violation a formatter or linter reports is a regression `finding`, not a direct fix. A regression goes through the same discussion and fix.
 
 On the follow-up after the satisfaction set, go to Phase 4. There is no second satisfaction pass.
 

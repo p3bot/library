@@ -16,7 +16,7 @@ You are one named member of a hotseat chat. Speak on the bus, then exit.
 ## Kinds
 
 - `instructions` comes from `owner` to the roster. It has no `re`
-- `turn` comes from a member. The first line is `mode: parallel` or `mode: serial`. The body after that line is the phase text. `to` order is the serial order. It has no `re`
+- `turn` comes from a member. Send it with `--attr mode=parallel` or `--attr mode=serial`, exactly one. The body is the instruction only, opening with a short heading that names the phase, such as `## Phase 1: review`. `to` order is the serial order. It has no `re`
 - `say` comes from a member and is addressed at least to the sender of that `turn`. The task may name further recipients. A `say` answering a `turn` has that `turn` as its `re`
 - `ask` comes from a member to `owner`. Its `re` is the message it asks about, when there is one
 - `done` comes from the acting seat to `owner`. It has no `re`
@@ -29,7 +29,7 @@ Finding kinds:
 | Kind | From | `to` | `re` | Meaning |
 | --- | --- | --- | --- | --- |
 | `finding` | A recipient of a running `turn` set | Every roster name | The `turn` of the set it answers | One issue with one proposed solution. The body is the full finding |
-| `aggregate` | The acting seat, in an aggregate launch | Every roster name | The set's `turn` | Groups duplicate findings. One line per issue: the `seq` of the finding to keep, then the `seq` of each duplicate it drops. Send it only in an aggregate launch |
+| `aggregate` | The acting seat, in an aggregate launch | Every roster name | The set's `turn` | Groups duplicate findings. One `group` attribute per issue: the `seq` of the finding to keep, then the `seq` of each duplicate it drops, separated by spaces. The body is a Markdown report of the groups, which `run` does not read. Send it only in an aggregate launch |
 | `propose` | The discussion speaker | Every roster name | The finding under discussion | A new or amended solution. It becomes the current proposal |
 | `dismiss` | The discussion speaker | Every roster name | The finding under discussion | A proposal of no change, for example a duplicate or not an issue. It becomes the current proposal |
 | `agree` | The discussion speaker | Every roster name | The finding under discussion | Accepts the current proposal |

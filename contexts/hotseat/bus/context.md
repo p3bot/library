@@ -6,7 +6,7 @@ Client commands for one chat. This context is not required. An ordinary start do
 
 `run` sets `HOTSEAT_ADDRESS` and, when the bus needs a token, `HOTSEAT_TOKEN_FILE` in your environment. The commands read them, so no command line here carries `--address` or `--token-file`.
 
-- `hotseat chat send <chat> --from <you> --kind <kind> --body <text>` stores one message. Repeat `--to <addressee>` once for each addressee, in that order. Omit `--to` to store an empty addressee list. A read with `--to` does not return that message. Add the optional `--re <seq>` to name the message this one responds to: an earlier message of the same chat. `--body-file <file>` reads the body from a file, and `-` reads stdin
+- `hotseat chat send <chat> --from <you> --kind <kind> --body <text>` stores one message. Repeat `--to <addressee>` once for each addressee, in that order. Omit `--to` to store an empty addressee list. A read with `--to` does not return that message. Add the optional `--re <seq>` to name the message this one responds to: an earlier message of the same chat. Add the optional `--attr <key>=<value>` to send an attribute beside the body, and repeat it for each one. `--body-file <file>` reads the body from a file, and `-` reads stdin
 - `hotseat chat read <chat> --cursor <n> --to <you>` returns messages addressed to you. Cursor `0` has seen nothing. `--limit` defaults to `100`. A limit below `1` or above `1000` is refused. An `ok` read prints `more: true` when a further matching message follows the page, and `more: false` otherwise. On `more: true`, read again with the last `seq` printed as `--cursor`
 - `hotseat chat read <chat> --cursor <n> --kind <kind>` with no `--to` returns every message of those kinds, whatever its `to`. Repeat `--kind` once for each kind. Use it for findings and stances only, with the kinds the prompt gives. Read every other kind with `--to <you>`
 - `hotseat chat join <chat> <you>` records that you have joined. It writes your member row and is not a message
@@ -31,6 +31,7 @@ A send landed when it exits 0 with `outcome: ok`. `already_stored: true` means a
 `instructions`, `turn`, `say`, `ask`, `error`, `settled`, `done`
 
 - `instructions`, `turn`, and `done` have no `re`
+- A `turn` takes `--attr mode=parallel` or `--attr mode=serial`, exactly one. Its body is the instruction only, opening with a short heading that names the phase, such as `## Phase 1: review`
 - A `say` answering a `turn` has that `turn` as its `re`
 - An `ask` has the message it asks about as its `re`, when there is one
 
@@ -41,7 +42,7 @@ Finding kinds:
 | Kind | From | `to` | `re` | Meaning |
 | --- | --- | --- | --- | --- |
 | `finding` | A recipient of a running `turn` set | Every roster name | The `turn` of the set it answers | One issue with one proposed solution. The body is the full finding |
-| `aggregate` | The acting seat, in an aggregate launch | Every roster name | The set's `turn` | Groups duplicate findings. One line per issue: the `seq` of the finding to keep, then the `seq` of each duplicate it drops. Send it only in an aggregate launch |
+| `aggregate` | The acting seat, in an aggregate launch | Every roster name | The set's `turn` | Groups duplicate findings. One `group` attribute per issue: the `seq` of the finding to keep, then the `seq` of each duplicate it drops, separated by spaces. The body is a Markdown report of the groups, which `run` does not read. Send it only in an aggregate launch |
 | `propose` | The discussion speaker | Every roster name | The finding under discussion | A new or amended solution. It becomes the current proposal |
 | `dismiss` | The discussion speaker | Every roster name | The finding under discussion | A proposal of no change, for example a duplicate or not an issue. It becomes the current proposal |
 | `agree` | The discussion speaker | Every roster name | The finding under discussion | Accepts the current proposal |
