@@ -2,26 +2,22 @@
 
 Review the diff, fix what every member agrees, and mark the ticket `done` when the diff is clean. The diff is the guide. Do not review the rest of the repository.
 
-The ticket id is the `ticket:` line in the instructions. Do not ask for one.
+The ticket id is the `ticket:` line in the instructions. Do not ask for one. With no `ticket:` line, the work has no ticket. Do not look for one.
 
 Every member reads the instructions and joins. A member who is not the acting seat then exits. Phase work starts when a `turn` names you.
 
-Edit a file only in a fix launch. No member edits a file during the review set or the satisfaction set.
+Edit a file only in a fix launch. No member edits a file during the review set or the satisfaction set. Only the seat stages files, once, in Phase 1. Leave every fix unstaged, including a file it creates, because the satisfaction set finds the fixes that way.
 
 ## Phase 1
 
-The acting seat runs `git status` and picks one diff command for the whole set:
+Before the review `turn`, the acting seat runs `git status`, then `git add -A` from the repository root. The index then holds the work under review, and every later fix shows as unstaged. The seat picks one diff command for the whole set:
 
-- `git diff` for unstaged changes only
-- `git diff --staged` for staged changes only
-- `git diff HEAD` for both
-- `git diff <default>` when the ticket's work is committed on a branch, which also covers any working tree changes
-
-Untracked files that `git status` lists are part of the diff. The seat names them in the `turn` body.
+- `git diff --staged` when the work is not committed
+- `git diff --staged <default>` when the ticket's work is committed on a branch, which also covers the staged changes
 
 The seat sends one parallel review `turn` to every name `hotseat chat members <chat>` returns, including itself.
 
-The `turn` is parallel. Its heading is `## Phase 1: review`. The body names the diff command and says: run the Review section of the instructions against that diff. Do not edit the diff.
+The `turn` is parallel. Its heading is `## Phase 1: review`. The body names the diff command, lists each file the seat staged that was untracked or had unstaged changes, and says: run the Review section of the instructions against that diff. Do not edit the diff.
 
 Send each issue as its own `finding`, addressed to every roster name, with `--re` set to the `turn`'s `seq`. Tests, comments, and documentation are findings too. Use the Finding Template. An issue written only in the `say` gets no discussion and is not fixed. An `info` item is the exception: it goes in the report only.
 
@@ -37,10 +33,18 @@ The seat does not apply fixes and does not schedule a discussion.
 
 The follow-up prompt for the review set carries `fixed: <n>`.
 
-- `fixed: 0`: go to Phase 4
-- Any other count: the seat sends one parallel satisfaction `turn` to every roster name, including itself
+- `fixed: 0` and no review report has an `info` item: go to Phase 4
+- Otherwise: the seat sends one parallel satisfaction `turn` to every roster name, including itself
 
-The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Each member re-reads only the lines the fixes touched, and runs the project's formatters and linters on those files in check mode. This is not a second full review. Send `clean` as a `say` to the seat, or one regression as a `finding` addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. A violation a formatter or linter reports is a regression `finding`, not a direct fix. A regression goes through the same discussion and fix.
+The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Its body lists each `info` item from the review reports, with its location and the member who raised it, and leaves out an item a fix has resolved. With `fixed: 0`, the body says there are no fixes to check.
+
+Each member does all three parts. This is not a second full review:
+
+1. Regressions: re-read only the lines the fixes touched, which are the output of `git diff` and the untracked files `git status` lists, and run the project's formatters and linters on those files in check mode. Rate each regression as the Judgement section says. A violation a formatter or linter reports is a regression `finding`, not a direct fix
+2. Departures: read every other member's `fixed`. Judge each entry under `Beyond the proposal` and `Not tested`, because the discussion did not cover it. A departure that is wrong, or a missing test that the Judgement section rates `low` or above, is a `finding`
+3. Second look: rate each listed `info` item you did not raise, as the Judgement section says. One you rate `low` or above is a `finding`. Wanting it fixed is not a reason to raise it
+
+Send each `finding` as its own message, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`: `clean` when you sent no `finding`, otherwise the `seq` of each one. The `say` also lists each regression you rated `info`.
 
 On the follow-up after the satisfaction set, go to Phase 4. There is no second satisfaction pass.
 
@@ -48,14 +52,16 @@ On the follow-up after the satisfaction set, go to Phase 4. There is no second s
 
 The seat sends `done` to `owner`. The body starts with the outcome line and then the Remediation Summary.
 
-- The diff is clean: `tk mark done <id>`, then `outcome: proceed`
+- The diff is clean: `tk mark done <id>` when there is a ticket, then `outcome: proceed`
 - A finding is still unresolved: leave `review`, send `outcome: hold`, and list those findings
+
+After the Remediation Summary, list each `info` item that is still open, from the reviews and the satisfaction set, with its location. Then list each `Not tested` entry that still has no test, with the `seq` of its `fixed`. When a fix was applied, say that the fixes are unstaged and must be staged before the commit.
 
 ## Review
 
-1. Run the diff command the `turn` names and read the output to understand the scope and intent of the changes. Read each untracked file the `turn` names as an added file
+1. Run the diff command the `turn` names and read the output to understand the scope and intent of the changes
 2. For each changed file, read the full file and related files to understand surrounding context
-3. Review the changes against the ten criteria below
+3. Review the changes against the ten criteria below, as the Judgement section says
 4. Send the findings and the report as Phase 1 says
 
 ## Reviewer Guidance
@@ -67,11 +73,38 @@ The seat sends `done` to `owner`. The body starts with the outcome line and then
 - When the intent of a change is unclear, say so in the finding and propose the reading you think is right. Do not stop to ask
 - Reference the specific file and change from the diff in each finding
 - Proposals target the principled long-term solution. Do not default to the minimal-diff resolution
-- Classify findings by severity: `critical`, `high`, `medium`, `low`, or `info`
-  - Not every review category will produce findings at every severity level
-  - Use the levels that fit rather than forcing findings into categories that do not apply
-- Findings about multiple unrelated changes within a single commit are `info`
+- Give each finding a severity and a confidence, as the Judgement section says
 - It is acceptable to find no issues. If the changes are well-implemented, say so. Do not manufacture findings to justify the review
+
+## Judgement
+
+The review is a Survey. The ten criteria are places to look for material issues, not a list to empty, and the report does not claim that every item was walked.
+
+There is always something that could be better. Before raising an issue, apply both tests:
+
+- Articulation Test: say what goes wrong if the change is committed without the fix. If you cannot, leave it out
+- Regret Filter: ask whether you would regret not raising it after the commit lands. If not, it is not a finding. Record it as `info` when it meets that level below and is still worth knowing, otherwise leave it out
+
+Severity is the harm when the issue happens. Rate each of these that applies:
+
+- Blast Radius: how many systems, users, or records are affected
+- Reversibility: how hard recovery is
+- Data Sensitivity: the classification of the data involved
+- User Impact: what the affected user experiences
+
+The worst level among them is the severity. Leave Blast Radius out when every other one is minor, because a trivial issue that reaches everyone is still trivial. Likelihood does not change it, because it depends on how the code is used. It counts only towards `info`.
+
+- `critical`: extreme, such as very broad reach, severe user harm, or effectively irreversible
+- `high`: material, such as costly recovery or notable disruption
+- `medium`: limited, such as narrow reach, or recoverable with effort
+- `low`: minor, such as contained or cosmetic impact, or trivial recovery, and worth fixing now
+- `info`: real, but not worth a change now, because the harm is minor, or because it is unlikely in the way this code is used and easy to recover from. Say what use you assumed. When you cannot tell how the code is used, do not count the issue as unlikely. Silent data loss, corruption, or exposure is never `info`. Unrelated changes in one commit are also `info`
+
+State confidence beside severity. Neither one moves the other:
+
+- Confirmed: reproduced, or proven by reading the code that controls it
+- Probable: strong indications, not fully reproduced
+- Speculative: a hypothesis without direct evidence in this code
 
 ## 1. Correctness Review
 
@@ -318,6 +351,7 @@ Writing rules:
 ### <short title>
 
 - Severity: <critical | high | medium | low>
+- Confidence: <Confirmed | Probable | Speculative>
 - Category: <e.g. Security, Correctness>
 - Location: <file:line>
 
@@ -350,9 +384,9 @@ Findings: <count per severity, e.g. 2 critical, 1 high, 3 medium, 1 low, 4 info>
 
 ## Findings
 
-| Seq | Severity | Category | Location | Finding |
-|-----|----------|----------|----------|---------|
-| <finding seq, or - for info> | <severity> | <category> | <file:line> | <one-line summary> |
+| Seq | Severity | Confidence | Category | Location | Finding |
+|-----|----------|------------|----------|----------|---------|
+| <finding seq, or - for info> | <severity> | <confidence> | <category> | <file:line> | <one-line summary> |
 
 ## Assessment
 

@@ -163,7 +163,7 @@ The hotseat review tasks carry an adapted copy for the finding protocol, with th
 - `tasks/hotseat/pre-commit/review/task.md`
 - `tasks/hotseat/ticket/review/task.md`
 
-`tasks/hotseat/pre-commit/review/task.md` also carries the ten review criteria of `tasks/review/pre-commit/task.md` word for word. Keep them in step.
+`tasks/hotseat/pre-commit/review/task.md` also carries the Judgement section and the ten review criteria of `tasks/review/pre-commit/task.md` word for word. Keep them in step. The Judgement section condenses the Severity Rubric and Review Depth of `docs/review-types.md`, so carry a change there into both.
 
 The shared judgement block and shared boundary, defined under Role Specifics in `docs/authoring.md`, are copied into each of these. Keep them word for word in step:
 

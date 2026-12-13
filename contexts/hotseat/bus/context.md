@@ -70,11 +70,13 @@ Finding kinds:
 - Address findings and stances to every roster name
 - In a discussion, stall, or fix launch, read findings and stances with the unnamed read filtered by kind that the prompt gives, and read everything else by your name
 - Send exactly one stance in a discussion launch
+- Before you agree, look in the code or document for a case the proposal gets wrong. When you find one, `propose` the fix for it. When you do not, name the case you tried
 - As proposer answering an objection, send `propose` to amend, `dismiss` to withdraw, or `stand` to keep the proposal with the reason
 - When you need one member's answer next, send one `pass` to that member with your stance. Otherwise do not pass. Do not use `turn` for this
 - When you need an owner decision in a discussion launch, send the `ask` and also your best stance, `object` when you cannot accept the proposal. The discussion does not wait for the answer
 - Do not send a stance outside your own discussion launch
 - Do not pass in a fix launch
+- A `fixed` body ends with the `Beyond the proposal` and `Not tested` lines, defined under Findings in the hotseat member role
 - A stance and a `pass` open with a one-line lead, defined under Findings in the hotseat member role
 - As acting seat, do not send `done` while a finding is unsettled, except for the report after a `deadlock`
 

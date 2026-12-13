@@ -58,19 +58,22 @@ Every finding carries two independent properties: severity (how bad if true) and
 Score severity against these impact dimensions. Rate only dimensions that apply; omit the rest. Omitted dimensions do not pull the finding down.
 
 - Blast Radius: How many systems, users, or records are affected.
-- Trigger Likelihood: How easily the issue can be triggered, intentionally or accidentally.
 - Reversibility: How hard recovery is once the issue manifests.
 - Data Sensitivity: What classification of data is involved (public, internal, confidential, regulated).
 - User Impact: What the affected user experiences.
 
 Rate each applicable dimension at one of four levels:
 
-- Critical: Extreme on that dimension — for example very broad blast radius, trivial to trigger, effectively irreversible, regulated or highly sensitive data, or severe user harm. Requires immediate attention if this is the finding level.
-- High: Material on that dimension — defined scope meaningfully affected, realistic trigger conditions, costly recovery, confidential data, or notable user disruption.
-- Medium: Limited on that dimension — narrow blast radius, specific conditions to trigger, recoverable with effort, internal data, or moderate user friction. Should be addressed but not blocking if this is the finding level.
-- Low: Minor on that dimension — cosmetic or contained impact, unlikely trigger, trivially reversible, public or non-sensitive data, or negligible user effect. Best-effort fix if this is the finding level.
+- Critical: Extreme on that dimension — for example very broad blast radius, effectively irreversible, regulated or highly sensitive data, or severe user harm. Requires immediate attention if this is the finding level.
+- High: Material on that dimension — defined scope meaningfully affected, costly recovery, confidential data, or notable user disruption.
+- Medium: Limited on that dimension — narrow blast radius, recoverable with effort, internal data, or moderate user friction. Should be addressed but not blocking if this is the finding level.
+- Low: Minor on that dimension — cosmetic or contained impact, trivially reversible, public or non-sensitive data, or negligible user effect. Best-effort fix if this is the finding level.
 
-Finding severity is the worst level among the dimensions rated. One Critical-grade dimension makes the finding Critical; weaker dimensions are not averaged in.
+Finding severity is the worst level among the dimensions rated. One Critical-grade dimension makes the finding Critical; weaker dimensions are not averaged in. Omit Blast Radius when every other rated dimension is Low: reach multiplies harm, and a cosmetic issue that reaches everyone is still cosmetic.
+
+Trigger likelihood is not a dimension and never moves severity. It depends on how the subject is used, which a reviewer often cannot see, and counting it as harm would rate a cosmetic issue that always happens as Critical.
+
+A finding is Info instead of its severity when it is real but not worth a change now, for one of two reasons: its severity is Low, or it is unlikely in the way the subject is used and recovery is easy. State the assumed use. When the use is unknown, do not count the finding as unlikely. Silent data loss, corruption, or exposure is never easy to recover from, so it is never Info. A task may record Info findings without acting on them.
 
 ### Confidence
 

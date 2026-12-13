@@ -16,7 +16,7 @@ This is not a general-purpose repository review. The diff output is the guide �
    - `git diff <default>..HEAD` for changes since a branch point
 3. Run the diff command and read the output to understand the scope and intent of the changes
 4. For each changed file, read the full file and related files to understand surrounding context
-5. Review the changes against all criteria below
+5. Review the changes against the ten criteria below, as the Judgement section says
 6. Produce a structured report using the Report Format (below) and present it inline. Do not write a report file unless Save applies
 7. If there are no actionable findings, skip to Phase 4 and report no issues found. Otherwise display the Top-level Prompt (see Commands)
 
@@ -84,13 +84,40 @@ After all findings have been processed, do a focused re-check on only the code t
 - Ask clarifying questions when the intent of a change is unclear
 - Reference the specific file and change from the diff in each finding
 - Recommendations target the principled long-term solution. Do not default to the minimal-diff resolution
-- Classify findings by severity (critical, high, medium, low, info):
-  - Not every review category will produce findings at every severity level
-  - Use the levels that fit rather than forcing findings into categories that do not apply
+- Give each finding a severity and a confidence, as the Judgement section says
 - Give each finding an ID: its severity letter (`C`, `H`, `M`, `L`, `I`) plus a per-severity number — `C1`, `H1`, `H2`, `M1`, `L1`, `I1`. The ID carries the severity, so severity is not repeated as a separate column or field
-- Findings about multiple unrelated changes within a single commit are classified as `info`
 - The Findings table lists only severities that have findings; the count line summarises the totals across all severities
 - It is acceptable to find no issues. If the changes are well-implemented, say so. Do not manufacture findings to justify the review
+
+## Judgement
+
+The review is a Survey. The ten criteria are places to look for material issues, not a list to empty, and the report does not claim that every item was walked.
+
+There is always something that could be better. Before raising an issue, apply both tests:
+
+- Articulation Test: say what goes wrong if the change is committed without the fix. If you cannot, leave it out
+- Regret Filter: ask whether you would regret not raising it after the commit lands. If not, it is not a finding. Record it as `info` when it meets that level below and is still worth knowing, otherwise leave it out
+
+Severity is the harm when the issue happens. Rate each of these that applies:
+
+- Blast Radius: how many systems, users, or records are affected
+- Reversibility: how hard recovery is
+- Data Sensitivity: the classification of the data involved
+- User Impact: what the affected user experiences
+
+The worst level among them is the severity. Leave Blast Radius out when every other one is minor, because a trivial issue that reaches everyone is still trivial. Likelihood does not change it, because it depends on how the code is used. It counts only towards `info`.
+
+- `critical`: extreme, such as very broad reach, severe user harm, or effectively irreversible
+- `high`: material, such as costly recovery or notable disruption
+- `medium`: limited, such as narrow reach, or recoverable with effort
+- `low`: minor, such as contained or cosmetic impact, or trivial recovery, and worth fixing now
+- `info`: real, but not worth a change now, because the harm is minor, or because it is unlikely in the way this code is used and easy to recover from. Say what use you assumed. When you cannot tell how the code is used, do not count the issue as unlikely. Silent data loss, corruption, or exposure is never `info`. Unrelated changes in one commit are also `info`
+
+State confidence beside severity. Neither one moves the other:
+
+- Confirmed: reproduced, or proven by reading the code that controls it
+- Probable: strong indications, not fully reproduced
+- Speculative: a hypothesis without direct evidence in this code
 
 ## 1. Correctness Review
 
@@ -434,11 +461,11 @@ Findings: <count per severity, e.g. 2 critical, 1 high, 3 medium, 1 low, 4 info>
 
 A complete list of every finding in severity order — list all of them, do not truncate. Info items are recorded for awareness only and are not walked. The detail for each actionable finding (Simple Explanation, Details, Options, Recommendation) is presented one at a time during the Phase 2 walk, not here.
 
-| ID | Category | Location | Finding |
-|----|----------|----------|---------|
-| C1 | Security | src/auth.go:88 | <one-line summary> |
-| M1 | Maintainability | src/foo.go:42 | <one-line summary> |
-| I1 | Experience | src/bar.go:10 | <one-line summary> |
+| ID | Confidence | Category | Location | Finding |
+|----|------------|----------|----------|---------|
+| C1 | Confirmed | Security | src/auth.go:88 | <one-line summary> |
+| M1 | Probable | Maintainability | src/foo.go:42 | <one-line summary> |
+| I1 | Confirmed | Experience | src/bar.go:10 | <one-line summary> |
 
 ## Assessment
 

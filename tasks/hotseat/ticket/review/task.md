@@ -31,7 +31,7 @@ The follow-up prompt for the review set carries `fixed: <n>`.
 - `fixed: 0`: go to Phase 4
 - Any other count: the seat sends one parallel satisfaction `turn` to every roster name, including itself
 
-The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Each member re-reads the document only for inconsistencies the fixes introduced. This is not a second full review. Send `clean` as a `say` to the seat, or one regression as a `finding` addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. A regression goes through the same discussion and fix.
+The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Each member re-reads the document only for inconsistencies the fixes introduced, and reads every other member's `fixed`. Judge each entry under `Beyond the proposal`, because the discussion did not cover it. This is not a second full review. Send each regression, and each departure that is wrong, as its own `finding`, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`: `clean` when you sent no `finding`, otherwise the `seq` of each one.
 
 On the follow-up after the satisfaction set, go to Phase 4. There is no second satisfaction pass.
 

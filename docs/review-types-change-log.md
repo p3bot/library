@@ -265,3 +265,6 @@ Failure Isolation and Failure Containment were merged, as recorded above. The ma
 - Overlap and Ownership section added after Severity Rubric: primary type by remediation question; no duplicate findings unless remediation differs; secondary types cross-reference
 - Severity Rubric gained an independent Confidence axis (Confirmed / Probable / Speculative); severity remains impact-only
 - Fresh-eyes pass polish: Severity/Confidence subsections; Review Depth (survey vs deep); secrets surface map on Secrets Management; Operability purpose and Families blurb include platform; Security five clusters; Supply Chain Dependencies / Build and release clusters; renames Telemetry Cardinality Volume and Cost, Infrastructure State Management, Excessive Data Exposure; wording fixes for races, resource pools, memory, error actionability
+- Severity Rubric gained Info: a real finding not worth a change now, because its severity is Low, or because it is unlikely in use and easy to recover from. Tasks already used `info` with no definition
+- Trigger Likelihood removed from the severity dimensions. Under the worst-level rule it rated a cosmetic issue that always happens as Critical, and it depends on use a reviewer often cannot see. It now counts only towards Info
+- Blast Radius is omitted when every other rated dimension is Low, so reach alone cannot raise a cosmetic issue
