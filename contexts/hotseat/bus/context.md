@@ -6,6 +6,16 @@ Client commands for one chat. This context is not required. An ordinary start do
 
 `run` sets `HOTSEAT_ADDRESS` and, when the bus needs a token, `HOTSEAT_TOKEN_FILE` in your environment. The commands read them, so no command line here carries `--address` or `--token-file`.
 
+Run each `hotseat` command as its own shell call, with nothing else in the call. An agent's permission rule for `hotseat` approves only that form. An added `echo`, a pipe, a loop, `$(...)`, or a file written first in the same call can get the whole call blocked. The output and exit status already say whether it worked.
+
+Send a body of more than one line on stdin, with a quoted heredoc:
+
+```bash
+hotseat chat send <chat> --from <you> --kind <kind> --re <seq> --to <addressee> --body-file - <<'EOF'
+<body>
+EOF
+```
+
 - `hotseat chat send <chat> --from <you> --kind <kind> --body <text>` stores one message. Repeat `--to <addressee>` once for each addressee, in that order. Omit `--to` to store an empty addressee list. A read with `--to` does not return that message. Add the optional `--re <seq>` to name the message this one responds to: an earlier message of the same chat. Add the optional `--attr <key>=<value>` to send an attribute beside the body, and repeat it for each one. `--body-file <file>` reads the body from a file, and `-` reads stdin
 - `hotseat chat read <chat> --cursor <n> --to <you>` returns messages addressed to you. Cursor `0` has seen nothing. `--limit` defaults to `100`. A limit below `1` or above `1000` is refused. An `ok` read prints `more: true` when a further matching message follows the page, and `more: false` otherwise. On `more: true`, read again with the last `seq` printed as `--cursor`
 - `hotseat chat read <chat> --cursor <n> --kind <kind>` with no `--to` returns every message of those kinds, whatever its `to`. Repeat `--kind` once for each kind. Use it for findings and stances only, with the kinds the prompt gives. Read every other kind with `--to <you>`

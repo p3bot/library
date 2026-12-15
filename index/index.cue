@@ -326,7 +326,7 @@ contexts: {
 	}
 	"hotseat/bus": {
 		module:      "github.com/p3bot/library/contexts/hotseat/bus@v1"
-		version:     "v1.8.0"
+		version:     "v1.9.0"
 		description: "Hotseat chat commands, exit status, kind tokens, finding discussion rules, and who a message names"
 		tags: ["hotseat", "bus", "chat"]
 	}
