@@ -536,7 +536,7 @@ tasks: {
 	}
 	"hotseat/ticket/review": {
 		module:      "github.com/p3bot/library/tasks/hotseat/ticket/review@v1"
-		version:     "v1.8.0"
+		version:     "v1.9.0"
 		description: "Parallel review of one ticket document, each finding discussed and fixed by agreement, then one satisfaction pass over the fixes"
 		tags: ["hotseat", "ticket", "review"]
 	}
@@ -548,7 +548,7 @@ tasks: {
 	}
 	"hotseat/pre-commit/review": {
 		module:      "github.com/p3bot/library/tasks/hotseat/pre-commit/review@v1"
-		version:     "v1.7.0"
+		version:     "v1.8.0"
 		description: "Parallel pre-commit diff review, each finding discussed and fixed by agreement, then one satisfaction pass over the fixes"
 		tags: ["hotseat", "pre-commit", "review"]
 	}

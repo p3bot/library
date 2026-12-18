@@ -44,7 +44,7 @@ Each member does all three parts. This is not a second full review:
 2. Departures: read every other member's `fixed`. Judge each entry under `Beyond the proposal` and `Not tested`, because the discussion did not cover it. A departure that is wrong, or a missing test that the Judgement section rates `low` or above, is a `finding`
 3. Second look: rate each listed `info` item you did not raise, as the Judgement section says. One you rate `low` or above is a `finding`. Wanting it fixed is not a reason to raise it
 
-Send each `finding` as its own message, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`: `clean` when you sent no `finding`, otherwise the `seq` of each one. The `say` also lists each regression you rated `info`.
+Send each `finding` as its own message, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`, in the Satisfaction Format.
 
 On the follow-up after the satisfaction set, go to Phase 4. There is no second satisfaction pass.
 
@@ -56,6 +56,8 @@ The seat sends `done` to `owner`. The body starts with the outcome line and then
 - A finding is still unresolved: leave `review`, send `outcome: hold`, and list those findings
 
 After the Remediation Summary, list each `info` item that is still open, from the reviews and the satisfaction set, with its location. Then list each `Not tested` entry that still has no test, with the `seq` of its `fixed`. When a fix was applied, say that the fixes are unstaged and must be staged before the commit.
+
+After a satisfaction set, the `done` counts a member's pass as checked only when its `say` follows the Satisfaction Format. It names each member whose `say` does not, or who sent none, and does not report that pass as clean.
 
 ## Review
 
@@ -394,6 +396,19 @@ Findings: <count per severity, e.g. 2 critical, 1 high, 3 medium, 1 low, 4 info>
 ```
 
 List every finding in severity order. Do not truncate.
+
+## Satisfaction Format
+
+Each line states what you checked, not only the verdict. A line that gives no evidence is not a check. With `fixed: 0`, Regressions and Departures say there are no fixes.
+
+```
+## Satisfaction
+
+Result: <clean, or the seq of each finding you sent>
+Regressions: <the files you re-read, each formatter and linter you ran with its result, and each regression you rated info>
+Departures: <each other member's fixed seq, with each entry under Beyond the proposal and Not tested, and your verdict or rating, or none>
+Second look: <each listed info item you did not raise, with your rating, or none>
+```
 
 ## Remediation Summary
 
