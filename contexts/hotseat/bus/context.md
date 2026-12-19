@@ -16,7 +16,7 @@ hotseat chat send <chat> --from <you> --kind <kind> --re <seq> --to <addressee> 
 EOF
 ```
 
-- `hotseat chat send <chat> --from <you> --kind <kind> --body <text>` stores one message. Repeat `--to <addressee>` once for each addressee, in that order. Omit `--to` to store an empty addressee list. A read with `--to` does not return that message. Add the optional `--re <seq>` to name the message this one responds to: an earlier message of the same chat. Add the optional `--attr <key>=<value>` to send an attribute beside the body, and repeat it for each one. `--body-file <file>` reads the body from a file, and `-` reads stdin
+- `hotseat chat send <chat> --from <you> --kind <kind> --body <text>` stores one message. Repeat `--to <addressee>` once for each addressee, in that order. Omit `--to` to store an empty addressee list. A read with `--to` does not return that message. Add the optional `--re <seq>` to name the message this one responds to: an earlier message of the same chat. The bus accepts a send without it, but `run` rejects the kinds listed under Replies without the `re` their prompt gives. Add the optional `--attr <key>=<value>` to send an attribute beside the body, and repeat it for each one. `--body-file <file>` reads the body from a file, and `-` reads stdin
 - `hotseat chat read <chat> --cursor <n> --to <you>` returns messages addressed to you. Cursor `0` has seen nothing. `--limit` defaults to `100`. A limit below `1` or above `1000` is refused. An `ok` read prints `more: true` when a further matching message follows the page, and `more: false` otherwise. On `more: true`, read again with the last `seq` printed as `--cursor`
 - `hotseat chat read <chat> --cursor <n> --kind <kind>` with no `--to` returns every message of those kinds, whatever its `to`. Repeat `--kind` once for each kind
 - `hotseat chat read <chat> --thread <seq>` reads a thread: the message at that `seq` and every message whose `re` chain reaches it, in `seq` order. Repeat `--thread` to read several threads as one page, each message once. With no `--to` it includes your own messages and messages addressed to others. `--cursor`, `--limit`, `--to`, and `--kind` filter a thread as they filter any read, and apply to the root too
@@ -75,7 +75,7 @@ Finding kinds:
 - A wrong `re` rejects the message. `run` reports it under the kind's error class where it has one, such as `bad stance`
 - A `say` whose `re` names another message does not answer the `turn`
 - A `fixed` whose `re` names another message does not count and is not reported
-- A `finding`, stance, `pass`, `extend`, `deadlock`, `aggregate`, or `fixed` without the `re` its prompt gives is rejected, as a wrong `re` is. The bus itself does not require `re`. `run` does
+- A `finding`, stance, `pass`, `extend`, `deadlock`, `aggregate`, or `fixed` without the `re` its prompt gives is rejected, as a wrong `re` is
 
 ## References
 
