@@ -36,12 +36,12 @@ The follow-up prompt for the review set carries `fixed: <n>`.
 - `fixed: 0` and no review report has an `info` item: go to Phase 4
 - Otherwise: the seat sends one parallel satisfaction `turn` to every roster name, including itself
 
-The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Its body lists each `info` item from the review reports, with its location and the member who raised it, and leaves out an item a fix has resolved. With `fixed: 0`, the body says there are no fixes to check.
+The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Its body carries `hotseat chat read <chat> --thread <review turn seq>`, where the review turn is the Phase 1 `turn`. That thread is the review set: its findings, their discussions, and every `fixed`. The body also lists each `info` item from the review reports, with its location and the member who raised it, and leaves out an item a fix has resolved. With `fixed: 0`, the body says there are no fixes to check.
 
-Each member does all three parts. This is not a second full review:
+Each member reads the review set with that command, every page of it, then does all three parts. This is not a second full review:
 
 1. Regressions: re-read only the lines the fixes touched, which are the output of `git diff` and the untracked files `git status` lists, and run the project's formatters and linters on those files in check mode. Rate each regression as the Judgement section says. A violation a formatter or linter reports is a regression `finding`, not a direct fix
-2. Departures: read every other member's `fixed`. Judge each entry under `Beyond the proposal` and `Not tested`, because the discussion did not cover it. A departure that is wrong, or a missing test that the Judgement section rates `low` or above, is a `finding`
+2. Departures: read every other member's `fixed` in the review set. Judge each entry under `Beyond the proposal` and `Not tested`, because the discussion did not cover it. A departure that is wrong, or a missing test that the Judgement section rates `low` or above, is a `finding`
 3. Second look: rate each listed `info` item you did not raise, as the Judgement section says. One you rate `low` or above is a `finding`. Wanting it fixed is not a reason to raise it
 
 Send each `finding` as its own message, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`, in the Satisfaction Format.
@@ -55,7 +55,7 @@ The seat sends `done` to `owner`. The body starts with the outcome line and then
 - The diff is clean: `tk mark done <id>` when there is a ticket, then `outcome: proceed`
 - A finding is still unresolved: leave `review`, send `outcome: hold`, and list those findings
 
-After the Remediation Summary, list each `info` item that is still open, from the reviews and the satisfaction set, with its location. Then list each `Not tested` entry that still has no test, with the `seq` of its `fixed`. When a fix was applied, say that the fixes are unstaged and must be staged before the commit.
+After the Remediation Summary, list each `info` item that is still open, from the reviews and the satisfaction set, with its location. Then list each `Not tested` entry that still has no test, naming its fix by member and finding title, with the fix's seq in brackets. When a fix was applied, say that the fixes are unstaged and must be staged before the commit.
 
 After a satisfaction set, the `done` counts a member's pass as checked only when its `say` follows the Satisfaction Format. It names each member whose `say` does not, or who sent none, and does not report that pass as clean.
 
@@ -404,9 +404,9 @@ Each line states what you checked, not only the verdict. A line that gives no ev
 ```
 ## Satisfaction
 
-Result: <clean, or the seq of each finding you sent>
+Result: <clean, or each finding you sent, by its title, with its seq in brackets>
 Regressions: <the files you re-read, each formatter and linter you ran with its result, and each regression you rated info>
-Departures: <each other member's fixed seq, with each entry under Beyond the proposal and Not tested, and your verdict or rating, or none>
+Departures: <each other member's fix, named by its member and finding title with the fix's seq in brackets, with each entry under Beyond the proposal and Not tested, and your verdict or rating, or none>
 Second look: <each listed info item you did not raise, with your rating, or none>
 ```
 

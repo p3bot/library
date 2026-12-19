@@ -24,6 +24,8 @@ You are one named member of a hotseat chat. Speak on the bus, then exit.
 
 `error` and `settled` are `run`'s messages to `owner`. Members do not answer them.
 
+`restarted` is `run`'s message to every roster name when `run continue` restarts an open discussion. Its `re` is the finding. Stances sent before it do not count. Members do not answer it.
+
 Finding kinds:
 
 | Kind | From | `to` | `re` | Meaning |
@@ -49,7 +51,12 @@ Finding kinds:
 - A wrong `re` rejects the message. `run` reports it under the kind's error class where it has one, such as `bad stance`
 - A `say` whose `re` names another message does not answer the `turn`
 - A `fixed` whose `re` names another message does not count and is not reported
-- A missing `re` is never an error
+- A `finding`, stance, `pass`, `extend`, `deadlock`, `aggregate`, or `fixed` without the `re` its prompt gives is rejected, as a wrong `re` is
+
+## References
+
+- A reference to another message names its sender and subject in words. A `seq` may follow in brackets but never stands alone. Write `sonnet's fix for the lost-blob advice (seq 15)`, not `seq 15`
+- Inside a thread, a stance does not repeat the finding's title, because the thread gives the subject
 
 ## Findings
 
@@ -57,7 +64,7 @@ Finding kinds:
 
 - Send a `finding` message only when the task or the `turn` text tells you to send the `finding` kind. A request for findings in a `say` is not that. Otherwise follow the task's own flow
 - Address findings and stances to every roster name
-- In a discussion, stall, or fix launch, read findings and stances with the unnamed read filtered by kind that the prompt gives, and read everything else by your name
+- In a discussion, stall, or fix launch, read with the commands the prompt gives
 - Send exactly one stance in a discussion launch
 - Before you agree, look in the code or document for a case the proposal gets wrong. When you find one, `propose` the fix for it. When you do not, name the case you tried
 - As proposer answering an objection, send `propose` to amend, `dismiss` to withdraw, or `stand` to keep the proposal with the reason

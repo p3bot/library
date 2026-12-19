@@ -31,7 +31,7 @@ The follow-up prompt for the review set carries `fixed: <n>`.
 - `fixed: 0`: go to Phase 4
 - Any other count: the seat sends one parallel satisfaction `turn` to every roster name, including itself
 
-The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. Each member re-reads the document only for inconsistencies the fixes introduced, and reads every other member's `fixed`. Judge each entry under `Beyond the proposal`, because the discussion did not cover it. This is not a second full review. Send each regression, and each departure that is wrong, as its own `finding`, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`, in the Satisfaction Format.
+The `turn` is parallel. Its heading is `## Phase 3: satisfaction`. The body carries `hotseat chat read <chat> --thread <review turn seq>`, where the review turn is the Phase 1 `turn`. That thread is the review set: its findings, their discussions, and every `fixed`. Each member reads the review set with that command, every page of it, re-reads the document only for inconsistencies the fixes introduced, and reads every other member's `fixed` in it. Judge each entry under `Beyond the proposal`, because the discussion did not cover it. This is not a second full review. Send each regression, and each departure that is wrong, as its own `finding`, addressed to every roster name, with `--re` set to the satisfaction `turn`'s `seq`. It goes through the same discussion and fix. Then send one `say` to the seat with the same `--re`, in the Satisfaction Format.
 
 On the follow-up after the satisfaction set, go to Phase 4. There is no second satisfaction pass.
 
@@ -176,9 +176,9 @@ Each line states what you checked, not only the verdict. A line that gives no ev
 ```
 ## Satisfaction
 
-Result: <clean, or the seq of each finding you sent>
+Result: <clean, or each finding you sent, by its title, with its seq in brackets>
 Re-read: <the parts of the ticket document you re-read, and the fix each part was checked against>
-Departures: <each other member's fixed seq, with each entry under Beyond the proposal and your verdict, or none>
+Departures: <each other member's fix, named by its member and finding title with the fix's seq in brackets, with each entry under Beyond the proposal and your verdict, or none>
 ```
 
 ## Remediation Summary

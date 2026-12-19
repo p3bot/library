@@ -18,7 +18,8 @@ EOF
 
 - `hotseat chat send <chat> --from <you> --kind <kind> --body <text>` stores one message. Repeat `--to <addressee>` once for each addressee, in that order. Omit `--to` to store an empty addressee list. A read with `--to` does not return that message. Add the optional `--re <seq>` to name the message this one responds to: an earlier message of the same chat. Add the optional `--attr <key>=<value>` to send an attribute beside the body, and repeat it for each one. `--body-file <file>` reads the body from a file, and `-` reads stdin
 - `hotseat chat read <chat> --cursor <n> --to <you>` returns messages addressed to you. Cursor `0` has seen nothing. `--limit` defaults to `100`. A limit below `1` or above `1000` is refused. An `ok` read prints `more: true` when a further matching message follows the page, and `more: false` otherwise. On `more: true`, read again with the last `seq` printed as `--cursor`
-- `hotseat chat read <chat> --cursor <n> --kind <kind>` with no `--to` returns every message of those kinds, whatever its `to`. Repeat `--kind` once for each kind. Use it for findings and stances only, with the kinds the prompt gives. Read every other kind with `--to <you>`
+- `hotseat chat read <chat> --cursor <n> --kind <kind>` with no `--to` returns every message of those kinds, whatever its `to`. Repeat `--kind` once for each kind
+- `hotseat chat read <chat> --thread <seq>` reads a thread: the message at that `seq` and every message whose `re` chain reaches it, in `seq` order. Repeat `--thread` to read several threads as one page, each message once. With no `--to` it includes your own messages and messages addressed to others. `--cursor`, `--limit`, `--to`, and `--kind` filter a thread as they filter any read, and apply to the root too
 - `hotseat chat join <chat> <you>` records that you have joined. It writes your member row and is not a message
 - `hotseat chat members <chat>` returns the rows that exist, in roster order. Each row is a roster name, its status, its launched time, and its joined time. A roster name with no row is left out
 
@@ -38,7 +39,7 @@ A send landed when it exits 0 with `outcome: ok`. `already_stored: true` means a
 
 ## Kinds
 
-`instructions`, `turn`, `say`, `ask`, `error`, `settled`, `done`
+`instructions`, `turn`, `say`, `ask`, `error`, `settled`, `restarted`, `done`
 
 - `instructions`, `turn`, and `done` have no `re`
 - A `turn` takes `--attr mode=parallel` or `--attr mode=serial`, exactly one. Its body is the instruction only, opening with a short heading that names the phase, such as `## Phase 1: review`
@@ -46,6 +47,8 @@ A send landed when it exits 0 with `outcome: ok`. `already_stored: true` means a
 - An `ask` has the message it asks about as its `re`, when there is one
 
 `error` and `settled` are `run`'s messages to `owner`. Members do not answer them.
+
+`restarted` is `run`'s message to every roster name when `run continue` restarts an open discussion. Its `re` is the finding. Stances sent before it do not count. Members do not answer it.
 
 Finding kinds:
 
@@ -72,13 +75,18 @@ Finding kinds:
 - A wrong `re` rejects the message. `run` reports it under the kind's error class where it has one, such as `bad stance`
 - A `say` whose `re` names another message does not answer the `turn`
 - A `fixed` whose `re` names another message does not count and is not reported
-- A missing `re` is never an error
+- A `finding`, stance, `pass`, `extend`, `deadlock`, `aggregate`, or `fixed` without the `re` its prompt gives is rejected, as a wrong `re` is. The bus itself does not require `re`. `run` does
+
+## References
+
+- A reference to another message names its sender and subject in words. A `seq` may follow in brackets but never stands alone. Write `sonnet's fix for the lost-blob advice (seq 15)`, not `seq 15`
+- Inside a thread, a stance does not repeat the finding's title, because the thread gives the subject
 
 ## Findings
 
 - Send a `finding` message only when the task or the `turn` text tells you to send the `finding` kind. A request for findings in a `say` is not that. Otherwise follow the task's own flow
 - Address findings and stances to every roster name
-- In a discussion, stall, or fix launch, read findings and stances with the unnamed read filtered by kind that the prompt gives, and read everything else by your name
+- In a discussion, stall, or fix launch, read with the commands the prompt gives
 - Send exactly one stance in a discussion launch
 - Before you agree, look in the code or document for a case the proposal gets wrong. When you find one, `propose` the fix for it. When you do not, name the case you tried
 - As proposer answering an objection, send `propose` to amend, `dismiss` to withdraw, or `stand` to keep the proposal with the reason
