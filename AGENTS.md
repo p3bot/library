@@ -146,7 +146,7 @@ Only agent entries carry `bin`. Each role mode is its own entry. The `version` f
 - Push each tag by name; never `git push --tags`
 - Registry tags are immutable. A tag pushed before a failed `cue mod publish` is spent; bump and restart. Never move, delete, or reuse a tag
 - Retiring index keys is an index minor on `@v1`, never a major
-- `start` does not yet recognise the skills category; verify skills through the registry and git tag instead of `start doctor`
+- `start doctor validate --force` covers all five categories but does not check a skill's `uses`; resolve each with `start get`. It needs a `start` newer than v0.0.1
 
 ## Shared Template Copies
 

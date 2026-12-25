@@ -128,16 +128,16 @@ Warning: if cue mod publish fails after the tag is already pushed, the tag is sp
 
 ### 8. Verify
 
-For agents, roles, contexts, and tasks, refresh and validate the whole library, then fix anything reported:
+Refresh and validate the whole library, then fix anything reported. This needs a `start` with skills support, which v0.0.1 does not have; build from `main` until a later release:
 
 ```bash
 start update
 start doctor validate --force
 ```
 
-start update pulls any newly published modules. start doctor validate --force pulls the latest index and every module and runs full consistency checks, including that each module's uses references resolve. Resolve any issue it reports before considering the publish complete.
+`start update` updates the installed modules, including skills in their agent directories. `start doctor validate --force` pulls the latest index and checks every module in all five categories: the index version is the latest published, it has a git tag, and the content has not changed since that tag. It also checks that `uses` references resolve, except on skills. Resolve any issue it reports before considering the publish complete.
 
-For skills, follow Skills verify below. Still run `start doctor validate --force` as a regression check on the other four categories.
+For a skill that declares `uses`, confirm by hand that each reference resolves with `start get <address>`. To check a published skill without installing it, run `start get skills:<path>`, which prints its SKILL.md.
 
 ### 9. Close the issue
 
@@ -279,19 +279,6 @@ All of the following must hold:
 - Origin still has every pre-existing tag for the retired modules; none were reused
 
 `start get` of a retired address is expected to fail once the new index is live.
-
-## Skills verify
-
-Until start recognises the skills category:
-
-- `start get skills:…` and `start library skills` return unknown-category. That is expected and is not a publish failure
-- `start doctor validate --force` is silent about the skill. It never loads it. Treat doctor as a regression check on the other four categories only
-
-Proof the skill landed is registry resolution and the git tag:
-
-- The skill git tag is on origin
-- A throwaway CUE module can fetch `github.com/p3bot/library/skills/<path>@v1` at the published version
-- The fetched index contains `skills["<path>"]` with `version` equal to the skill tag
 
 ## Versioning policy
 
