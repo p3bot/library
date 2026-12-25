@@ -21,7 +21,7 @@ The design document is the source. Check it against the codebase and against its
    - Test whether the chosen approach actually meets the stated goals and non-goals
    - Look for approaches the document did not consider, and pressure-test the reasons the considered alternatives were rejected
    - Research external facts only when the design turns on them — a dependency's behaviour, an API contract, a platform capability, a benchmark. Generic scans produce noise over repeated runs
-6. Identify concerns that meet the Goal bar — issues that would make the design wrong, leave it under-argued, or expose an unmanaged risk. Apply the Articulation Test and Regret Filter (see Reviewer Guidance) before listing each one.
+6. Identify concerns that meet the Goal bar — issues that would make the design wrong, leave it under-argued, or expose an unmanaged risk. Apply the Articulation Test, Regret Filter, and Likelihood Test (see Reviewer Guidance) before listing each one.
 7. Produce a structured report using the Report Format (below) and present it inline. Do not write a report file unless Save applies.
 8. If there are no actionable findings, skip to Phase 4 and declare Sound. Otherwise display the Top-level Prompt (see Commands).
 
@@ -99,6 +99,8 @@ After all findings have been processed, re-read the design with fresh eyes. Surf
 - Goal bar — flag a finding only if leaving it unresolved would make the design wrong, leave it under-argued, or expose an unmanaged risk
 - Articulation Test — if you cannot articulate what goes wrong when an item is left unresolved, it does not belong in the list
 - Regret Filter — before finalising a finding, ask: would I regret not flagging this once implementation is underway and this design is expensive to reverse? If not, drop it
+- Likelihood Test — name what sets the issue off in real use, and how often that happens. Check the codebase and docs for how the subject is used. If it needs a contrived input or an unlikely chain of events, drop it, unless the harm would be severe or hard to reverse, or is silent data loss, corruption, or exposure. A gap that every reader of the document will hit passes. For a security issue, assume an attacker will set it off on purpose
+- Match the fix to the likelihood. A design that guards against a rare case carries that cost permanently. When it outweighs the harm, recommend knowingly accepting the risk, not a mechanism
 - Attack the reasoning — the strongest findings show a concrete case the chosen approach handles worse than an alternative, an assumption that does not hold, or a cost the document does not admit. Pressure-test the rejections in Alternatives Considered as hard as the choice itself
 - Permission to find nothing — a late-run review that produces no findings is evidence the design is sound. Inventing findings to justify the run destroys the signal
 - Recommendations target the principled long-term solution. Do not default to the minimal-diff resolution
@@ -127,7 +129,7 @@ Open with the smallest concrete instance that shows the problem, then explain it
 1. Establish what correct looks like and show the break against it. A design is not running code, so the instance is usually a scenario rather than an output — the case the chosen approach handles worse than an alternative, the condition under which a stated assumption stops holding, the cost the document never admits. Where the design makes a claim about existing code, a command and its output with the expected value alongside is stronger. Contrast two cases when the rule is conditional; the contrast is usually what makes the break obvious
 2. Give the Simple Explanation — one or two sentences in everyday language naming the problem, so the reader has the gist before any cause chain
 3. Say what causes it, in the same terms
-4. Say what it costs if the design ships as written
+4. Say what sets it off in real use, how often, and what it costs if the design ships as written
 
 Writing rules:
 
@@ -156,7 +158,7 @@ reader can restate it without reading Details. No cause chain, no options.>
 
 **Details**
 
-<continuous prose: what causes it and what it costs if the design ships as
+<continuous prose: what causes it, what sets it off and how often, and what it costs if the design ships as
 written, in the same plain terms as the instance above. As long as it needs to
 be to land, and no longer.>
 

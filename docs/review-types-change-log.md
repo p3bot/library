@@ -268,3 +268,4 @@ Failure Isolation and Failure Containment were merged, as recorded above. The ma
 - Severity Rubric gained Info: a real finding not worth a change now, because its severity is Low, or because it is unlikely in use and easy to recover from. Tasks already used `info` with no definition
 - Trigger Likelihood removed from the severity dimensions. Under the worst-level rule it rated a cosmetic issue that always happens as Critical, and it depends on use a reviewer often cannot see. It now counts only towards Info
 - Blast Radius is omitted when every other rated dimension is Low, so reach alone cannot raise a cosmetic issue
+- Likelihood Test added. A reviewer names what sets an issue off in real use, and an unlikely issue is Info or left out unless its harm is High or Critical, or silent. Info no longer also requires easy recovery, because that kept rare Medium issues in every walk. Severity remains impact-only

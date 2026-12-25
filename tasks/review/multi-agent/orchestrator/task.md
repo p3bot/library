@@ -78,7 +78,7 @@ mkdir -p <collection>
 Launch each selected review as a separate shell tool call so they can be monitored independently:
 
 ```bash
-start task review/<type> --agent <agent> "Write your review report to <collection> using the filename pattern YYYY-MM-DD-<type>-NN.md where NN is a zero-padded sequential count starting at 01 based on existing matching files. Tag every finding with a severity (critical, high, medium, low, or info) and a file:line location. Severity reflects impact, not category — most reviews will not reach critical or high, and a finding with no real severity weight is info. Use low-token markdown: headings, lists, tables, code blocks, callout prefixes (NOTE:, WARNING:, IMPORTANT:). Do not use bold, italic, horizontal rules, emojis, HTML comments, or nested lists beyond 3 levels."
+start task review/<type> --agent <agent> "Write your review report to <collection> using the filename pattern YYYY-MM-DD-<type>-NN.md where NN is a zero-padded sequential count starting at 01 based on existing matching files. Tag every finding with a severity (critical, high, medium, low, or info) and a file:line location. Severity reflects impact, not category — most reviews will not reach critical or high, and a finding with no real severity weight is info. State what sets each finding off in real use and how often. A finding that needs a contrived input or an unlikely chain of events is info, unless the harm is high or critical, or is silent data loss, corruption, or exposure. For a security finding, assume an attacker will set it off on purpose. Use low-token markdown: headings, lists, tables, code blocks, callout prefixes (NOTE:, WARNING:, IMPORTANT:). Do not use bold, italic, horizontal rules, emojis, HTML comments, or nested lists beyond 3 levels."
 ```
 
 Replace `<type>` with each selected review name, `<agent>` with the agent from Step 1, and `<collection>` with the directory from above. Execute one shell tool call per review so each runs as a separate background process.
@@ -112,6 +112,8 @@ Collect every finding across all reports into a single set. Assign each a global
 
 Severity reflects impact. Most reviews will not reach critical or high; descriptive reviews such as maintainability naturally cluster at low and info. Normalise across reports: backfill a severity for any finding that arrived untagged, and adjudicate a sub-agent's classification down or up where the cross-report view warrants it. Info items are recorded for awareness only and are not walked.
 
+Apply the Likelihood Test (see Guidance) to every finding. One that fails it becomes info.
+
 Present the consolidated summary using the Summary Format (below).
 
 If synthesis turns up no actionable findings — only info items, or none at all — report that and skip to Step 10. Otherwise, display the Top-level Prompt (see Commands).
@@ -130,7 +132,7 @@ Let `m` be the count of remaining actionable findings — the critical, high, me
 
 Continue (`C`) walks the findings one at a time in severity order. For each finding:
 
-1. Verify the finding first. It came from another agent's report, not your own analysis — re-read the actual code at the location, and the source report if useful, to confirm the issue is real and current. If it no longer holds, say so and withdraw it before presenting.
+1. Verify the finding first. It came from another agent's report, not your own analysis — re-read the actual code at the location, and the source report if useful, to confirm the issue is real and current. If it no longer holds, or fails the Likelihood Test, say so and withdraw it before presenting.
 2. Build the Options and Recommendation from the verified issue and the code you just read. Lock the Recommendation: root fix vs local patch; reject the cheapest alternative only on maintenance or correctness, not effort. Rewrite until a reader who never saw the subagent report can decide after one read — or withdraw. Then present using the Per-item Template (below) with `n` as the position in the walk and `m` as the total.
 3. Display the Per-item Prompt (see Commands) and pause for an explicit decision. Never assume blanket approval from an earlier response. Accepting one finding does not authorise the next. If a response is ambiguous, ask which finding it applies to.
 
@@ -145,7 +147,7 @@ Per-item command semantics. Outcomes are tracked in-session and surface in the S
 All (`A`) applies recommendations automatically. Work through the `m` findings in severity order without displaying the Per-item Prompt. For each finding:
 
 1. Announce `(n of m) <ID> <short title>`.
-2. Verify the finding against the code as in the walk. If it no longer holds, say so and skip it, tracking as `Skipped`. Before applying, run the same Recommendation lock as step 2 of the walk.
+2. Verify the finding against the code as in the walk. If it no longer holds, or fails the Likelihood Test, say so and skip it, tracking as `Skipped`. Before applying, run the same Recommendation lock as step 2 of the walk.
 3. Apply the recommended resolution — identical to `R` — and briefly confirm what was done. Track as `Fixed`.
 
 The edit is the checkpoint. If you deny an edit, stop and discuss that finding; once it is resolved, resume the run for the remaining findings or switch to the one-at-a-time walk.
@@ -158,6 +160,7 @@ Remediation guidance:
 - Apply minimal, targeted edits to integrate the resolution. Refactor surrounding code only when required to make the resolution land cleanly
 - If a resolution would be too large or risky to apply inline, recommend `T` when `tk` is available, otherwise leave it for Save or a later pass
 - Keep each fix focused on the issue being addressed and related code
+- Match the fix to the likelihood. Code that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change, and track it as `Skipped`
 
 ## Step 9: Satisfaction Pass
 
@@ -196,6 +199,7 @@ Outcome values:
 - The sub-agent reports are your input, but the findings are second-hand — verify each against the actual code before acting on it
 - Recommendations target the principled long-term solution. Do not default to the minimal-diff resolution
 - Severity reflects impact, not category. Not every review produces findings at every severity level — use the levels that fit rather than forcing findings into categories that do not apply. Descriptive reviews such as maintainability naturally cluster at low and info
+- Likelihood Test: name what sets the issue off in real use, and how often that happens. Check callers, configuration, and docs for how the code is used. If it needs a contrived input or an unlikely chain of events, it is not a finding, unless the harm is `high` or `critical`, or is silent data loss, corruption, or exposure. An issue that is always present, such as a misleading name, passes. For a security issue, assume an attacker will set it off on purpose
 - It is acceptable to find no issues. Do not manufacture findings to justify the review
 - The Findings table lists every finding in severity order; the count line summarises the totals
 
@@ -210,7 +214,7 @@ Open with the smallest concrete instance that shows the problem, then explain it
 1. Establish what correct looks like and show the break against it. Where the code runs, that is a command and its output, a call and its return, or a request and its response, with the expected value alongside — `ParseDuration("500ms") → 0s (want 500ms)`. Where the change is structural and produces no output, it is the scenario it would break, in plain language. Contrast two cases when the behaviour is conditional; the contrast is usually what makes the break obvious
 2. Give the Simple Explanation — one or two sentences in everyday language naming the problem, so the reader has the gist before any cause chain
 3. Say what causes it, in the same terms
-4. Say what it costs
+4. Say what sets it off in real use, how often, and what it costs
 
 Writing rules:
 
@@ -238,7 +242,7 @@ reader can restate it without reading Details. No cause chain, no options.>
 
 **Details**
 
-<continuous prose: what causes it and what it costs, in the same plain terms as
+<continuous prose: what causes it, what sets it off and how often, and what it costs, in the same plain terms as
 the instance above. As long as it needs to be to land, and no longer.>
 
 **Decision**
@@ -395,7 +399,7 @@ Simple Explanation
 <one or two sentences naming the problem in everyday language>
 
 Details
-<verified description: what causes it and what it costs>
+<verified description: what causes it, what sets it off and how often, and what it costs>
 
 Options
 

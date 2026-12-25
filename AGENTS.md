@@ -158,6 +158,8 @@ The per-item finding template (history in `docs/item-by-item-template.md`) is co
 - `tasks/review/multi-agent/orchestrator/task.md`
 - `skills/finding/one-by-one/SKILL.md`
 
+The Likelihood Test, defined in the Severity Rubric of `docs/review-types.md`, is copied into the five files above, both hotseat review tasks, `skills/finding/satisfaction-check/SKILL.md`, `skills/finding/double-check/SKILL.md`, `tasks/review/correctness/task.md`, and `roles/hotseat/member/role.md`, worded for each. Carry a change to its meaning into all of them.
+
 The hotseat review tasks carry an adapted copy for the finding protocol, with their own layout for a rendered page: title heading, field list, Issue, and one Proposal, and no prompt. Keep these two in step with each other. Carry a change to the shared template's writing rules into them, not its layout:
 
 - `tasks/hotseat/pre-commit/review/task.md`

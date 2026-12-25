@@ -307,7 +307,7 @@ Option A: it restores the field the CLI already reads with no special-casing,
 and keeps the built-in list as the capability fact it is.
 ````
 
-## v5 — simple-explanation bridge (current)
+## v5 — simple-explanation bridge
 
 Keeps v4's comprehension bar, concrete instance, and continuous-prose causal
 block, but splits the explanation into two layers. The concrete instance shows
@@ -474,3 +474,11 @@ B. Replace the built-in list with the resolved one. Smaller surface, but the
 Option A: it restores the field the CLI already reads with no special-casing,
 and keeps the built-in list as the capability fact it is.
 ````
+
+## v6 — likelihood (current)
+
+Identical to v5 except for the fourth move, which the Details slot repeats. Findings described rare events
+without saying they were rare, so the reader could not weigh the fix against them.
+
+- v5: `4. Say what it costs`
+- v6: `4. Say what sets it off in real use, how often, and what it costs`

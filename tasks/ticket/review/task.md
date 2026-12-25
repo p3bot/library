@@ -66,7 +66,7 @@ Do not run `tk doctor` unless `tk get` or `tk mark` fails.
    - Validate the stated current state against the actual codebase when Current State exists
    - Check whether a fresh-session agent can do that profile's work from the document. Do not treat an unfilled Decision or Recommendation as a gap. Do not treat empty Expected, Actual, or Repro as a gap when the bug is still diagnosis. Do not treat missing Requirements as a gap on capture, bug, investigate, decide, or design
    - Research external facts only when the ticket's approach turns on them — a specific dependency version, an API behaviour, or a platform capability. Generic dependency scans produce noise over repeated runs
-8. Identify concerns that meet the Goal bar — issues that would force a fresh session to rework or guess. Apply the Articulation Test and Regret Filter (see Reviewer Guidance) before listing each one.
+8. Identify concerns that meet the Goal bar — issues that would force a fresh session to rework or guess. Apply the Articulation Test, Regret Filter, and Likelihood Test (see Reviewer Guidance) before listing each one.
 9. Produce a structured report using the Report Format (below) and present it inline. Do not write a report file unless Save applies.
 10. If there are no actionable findings, skip to Phase 4 and declare the wrap-up for this profile. Otherwise display the Top-level Prompt (see Commands).
 
@@ -120,6 +120,7 @@ Remediation guidance:
 
 - Bias recommendations toward the principled long-term solution in the ticket document — correct the design or requirement at the root, not a downstream workaround the implementer would paper over. Do not default to the smallest-diff edit. Prefer the option you would pick if rewriting the section were free
 - Apply minimal, targeted edits to integrate the resolution. Refactor surrounding text only when required to make the resolution land cleanly.
+- Match the fix to the likelihood. A requirement that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change, and track it as `Skipped`
 - If a resolution would be too large or risky to apply inline, recommend `T` when `tk` is available, otherwise leave it for Save or a later pass
 
 ### Phase 3: Satisfaction Pass
@@ -169,6 +170,7 @@ Otherwise do not ask `todo`. Capture, stub, issues remaining, and split stay whe
 - Goal bar — flag a finding only if leaving it unresolved would force a fresh session to rework or guess
 - Articulation Test — if you cannot articulate what goes wrong when an item is left unresolved, it does not belong in the list
 - Regret Filter — before finalising a finding, ask: would I regret not flagging this after that profile's work lands? If not, drop it
+- Likelihood Test — name what sets the issue off in real use, and how often that happens. Check the codebase and docs for how the subject is used. If it needs a contrived input or an unlikely chain of events, drop it, unless the harm would be severe or hard to reverse, or is silent data loss, corruption, or exposure. A gap that every reader of the document will hit passes. For a security issue, assume an attacker will set it off on purpose
 - Permission to find nothing — a late-run review that produces no findings is evidence the document is complete. Inventing findings to justify the run destroys the signal
 - Recommendations target the principled long-term solution. Do not default to the minimal-diff resolution
 
@@ -179,7 +181,7 @@ Otherwise do not ask `todo`. Capture, stub, issues remaining, and split stay whe
 | decision | The owner needs to choose between valid alternatives |
 | design | A flaw, weakness, or missing element in the design or architecture |
 | gap | Something that profile needs is missing from the document. Not missing Requirements on capture, bug, investigate, decide, or design |
-| risk | A potential problem that may not occur but should be acknowledged |
+| risk | A potential problem that real use can set off, or whose harm is severe enough to plan for even when unlikely |
 | dependency | An external dependency with version, compatibility, or availability concerns |
 
 ## Per-item Template
@@ -193,7 +195,7 @@ Open with the smallest concrete instance that shows the problem, then explain it
 1. Establish what correct looks like and show the break against it. Where the target runs, that is a command and its output with the expected value alongside. Where it does not — a plan, a proposed design, a document — it is the scenario the change would break, in plain language. Contrast two cases when the rule is conditional; the contrast is usually what makes the break obvious
 2. Give the Simple Explanation — one or two sentences in everyday language naming the problem, so the reader has the gist before any cause chain
 3. Say what causes it, in the same terms
-4. Say what it costs
+4. Say what sets it off in real use, how often, and what it costs
 
 Writing rules:
 
@@ -221,7 +223,7 @@ reader can restate it without reading Details. No cause chain, no options.>
 
 **Details**
 
-<continuous prose: what causes it and what it costs, in the same plain terms as
+<continuous prose: what causes it, what sets it off and how often, and what it costs, in the same plain terms as
 the instance above. As long as it needs to be to land, and no longer.>
 
 **Decision**

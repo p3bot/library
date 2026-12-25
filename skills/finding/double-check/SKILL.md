@@ -17,6 +17,8 @@ Do not re-argue from the finding text. Re-read the target, then go looking until
 
 - Trace the behaviour the finding asserts until you have evidence, not recollection
 - Hunt for disconfirming evidence: callers, tests, docs, sibling cases of the same class
+- Name what sets the issue off in real use, and how often. If it needs a contrived input or an unlikely chain of events, withdraw it, unless the harm is high or critical, or is silent data loss, corruption, or exposure. For a security issue, assume an attacker will set it off on purpose
+- Match the fix to the likelihood. Code that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change
 - The recommendation is the principled long-term solution — the root fix, not a symptom patch. Never reject it on effort. Mechanical volume is cheap
 - Assume the current pick is not that solution until the artefacts prove it is
 

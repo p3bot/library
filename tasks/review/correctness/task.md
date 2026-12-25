@@ -14,7 +14,7 @@ Concurrent logic that yields a wrong or permanently stuck outcome is Correctness
 1. Read top-level documentation (README, AGENTS.md, configuration files) to understand the system's intended behaviour and domain
 2. Read source files, focusing on core logic, data transformations, and control flow
 3. Trace key code paths to verify they produce correct results for expected inputs
-4. Examine boundary conditions, edge cases, and conditional branches for off-by-one errors and logic flaws
+4. Examine boundary conditions, edge cases that real use can reach, and conditional branches for off-by-one errors and logic flaws
 5. Review state management to verify transitions are consistent and data integrity is maintained
 6. Identify concurrency primitives, shared mutable state, and synchronisation; trace cancellation and context propagation
 7. Evaluate the scope points below against what you have observed
@@ -23,8 +23,9 @@ Concurrent logic that yields a wrong or permanently stuck outcome is Correctness
 ## Reviewer Guidance
 
 - Focus on what the code does, not how it looks. A function with poor naming that produces correct results is not a correctness finding. A well-named function that silently drops data is.
-- Severity should reflect the impact of incorrect behaviour. A logic error in a critical data path that corrupts output is critical. An off-by-one error in a cosmetic display element is low. Consider how likely the incorrect path is to be reached and what happens when it is.
-- Concurrency bugs are among the most severe because they are non-deterministic. Weight findings by the consequence of the failure, not the likelihood of triggering it.
+- Severity should reflect the impact of incorrect behaviour. A logic error in a critical data path that corrupts output is critical. An off-by-one error in a cosmetic display element is low.
+- Likelihood decides whether an issue is worth raising, not its severity. Name what sets it off in real use, and how often. An issue that needs a contrived input or an unlikely chain of events is info, unless the harm is high or critical, or is silent data loss, corruption, or exposure
+- A concurrency bug is not unlikely because it is hard to reproduce. When real use runs the paths concurrently, expect the bad ordering to happen.
 - Reason about code paths, not just code lines. Correctness issues often emerge from the interaction between components, not from individual statements in isolation. Trace data through the system.
 - It is acceptable to find no issues. Code that correctly implements its intended behaviour is a valid outcome. Do not manufacture findings or flag correct code as suspicious to justify the review.
 - Write "None" for any severity level where no findings exist. Every section must be present in the report.

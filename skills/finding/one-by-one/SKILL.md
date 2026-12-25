@@ -18,10 +18,17 @@ Every fix targets the principled long-term solution, not the smallest-diff resol
 - Land at the root of the problem, not the symptom. Fix the broken invariant, not the assertion that surfaced it.
 - Names are contracts. Rename when meaning shifts; a misleading name is a defect.
 - Abstractions earn their place by reducing total complexity now. Prefer three similar lines today over a speculative abstraction.
-- Errors and edge cases get the same care as the happy path. Fail loud; no swallowed exceptions or silent failures.
+- Errors and edge cases that can happen in real use get the same care as the happy path. Fail loud; no swallowed exceptions or silent failures.
 - Accept friction at the moment of writing in exchange for less friction across the life of the code.
 
 You own the how. The finding defines the problem; you decide structure, naming, placement, and whether defensive code is warranted.
+
+### Likelihood
+
+- Likelihood Test: name what sets the issue off in real use, and how often that happens. Check callers, configuration, and docs for how the code is used. If it needs a contrived input or an unlikely chain of events, it is not a finding, unless the harm is `high` or `critical`, or is silent data loss, corruption, or exposure. An issue that is always present, such as a misleading name, passes. For a security issue, assume an attacker will set it off on purpose.
+- When you cannot tell how the code is used after checking, do not count the issue as unlikely. Say what is unknown.
+- Match the fix to the likelihood. Code that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change, and track it as `Skipped`.
+- For a document, prompt, or spec, real use is a reader following it. Apply the same test to the scenario that misleads them.
 
 ### Agent-time
 
@@ -84,7 +91,7 @@ Both modes process the findings in severity order (critical, high, medium, low) 
 
 Walk the findings one at a time. For each finding:
 
-1. Re-read the relevant context — the finding's target code and any related files — and critically re-evaluate it. The original may have been wrong or rendered obsolete by an earlier fix. If it no longer holds, say so and revise or withdraw it before presenting.
+1. Re-read the relevant context — the finding's target code and any related files — and critically re-evaluate it. The original may have been wrong or rendered obsolete by an earlier fix. If it no longer holds, or fails the Likelihood Test, say so and revise or withdraw it before presenting.
 2. Lock the Recommendation under Principled bias and Agent-time above. Prefer the root fix over a symptom patch. Name the cheapest alternative and reject it only if it is worse on maintenance or correctness, not effort. If the finding still needs the target in the reader's head, rewrite until it does not — or withdraw it.
 3. Present the finding using the Per-item Template, with k as the position in the walk and m as the total.
 4. Display the Per-item Prompt and pause for an explicit decision. Never assume blanket approval from an earlier response. Accepting one finding does not authorise the next. If a response is ambiguous, ask which finding it applies to.
@@ -93,7 +100,7 @@ Walk the findings one at a time. For each finding:
 
 Apply recommendations automatically. Work through the m findings in order without displaying the Per-item Prompt. `A` is not a blind "just do it": it carries the principled bias, the safe-item handling, and the edit-as-checkpoint rule below. For each finding:
 
-1. Re-read the relevant context and critically re-evaluate the finding, as in the walk. If it no longer holds, say so and skip it; track as Skipped. Before presenting, run the same Recommendation lock as step 2 of the walk.
+1. Re-read the relevant context and critically re-evaluate the finding, as in the walk. If it no longer holds, or fails the Likelihood Test, say so and skip it; track as Skipped. Before presenting, run the same Recommendation lock as step 2 of the walk.
 2. Present the finding using the Per-item Template — including its options and recommendation — so the choice is visible before it is applied. Do not display the Per-item Prompt or pause.
 3. Apply the recommended resolution — identical to `R` — and briefly confirm what was done. Track as Fixed.
 
@@ -187,7 +194,7 @@ Open with the smallest concrete instance that shows the problem, then explain it
 1. Establish what correct looks like and show the break against it. Where the target runs, that is a command and its output, a call and its return, or a request and its response, with the expected value alongside — `ParseDuration("500ms") → 0s (want 500ms)`. Where the target is a document, prompt, or spec, it is the passage as it stands against what it should say, or the scenario a reader following it would get wrong. Contrast two cases when the behaviour is conditional; the contrast is usually what makes the break obvious
 2. Give the Simple Explanation — one or two sentences in everyday language naming the problem, so the reader has the gist before any cause chain
 3. Say what causes it, in the same terms
-4. Say what it costs
+4. Say what sets it off in real use, how often, and what it costs
 
 Writing rules:
 
@@ -216,7 +223,7 @@ reader can restate it without reading Details. No cause chain, no options.>
 
 **Details**
 
-<continuous prose: what causes it and what it costs, in the same plain terms as
+<continuous prose: what causes it, what sets it off and how often, and what it costs, in the same plain terms as
 the instance above. As long as it needs to be to land, and no longer.>
 
 **Decision**

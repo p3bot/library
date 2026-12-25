@@ -71,9 +71,13 @@ Rate each applicable dimension at one of four levels:
 
 Finding severity is the worst level among the dimensions rated. One Critical-grade dimension makes the finding Critical; weaker dimensions are not averaged in. Omit Blast Radius when every other rated dimension is Low: reach multiplies harm, and a cosmetic issue that reaches everyone is still cosmetic.
 
-Trigger likelihood is not a dimension and never moves severity. It depends on how the subject is used, which a reviewer often cannot see, and counting it as harm would rate a cosmetic issue that always happens as Critical.
+Trigger likelihood is not a dimension and never moves severity. It decides whether an issue is raised, through the Likelihood Test below. It depends on how the subject is used, which a reviewer often cannot see, and counting it as harm would rate a cosmetic issue that always happens as Critical.
 
-A finding is Info instead of its severity when it is real but not worth a change now, for one of two reasons: its severity is Low, or it is unlikely in the way the subject is used and recovery is easy. State the assumed use. When the use is unknown, do not count the finding as unlikely. Silent data loss, corruption, or exposure is never easy to recover from, so it is never Info. A task may record Info findings without acting on them.
+A finding is Info instead of its severity when it is real but not worth a change now, for one of two reasons: its severity is Low, or it fails the Likelihood Test. State the assumed use. When the use is unknown, do not count the finding as unlikely. A task may record Info findings without acting on them, or leave them out.
+
+Likelihood Test: name what sets the issue off in real use, and how often that happens. Check callers, configuration, and docs for how the subject is used. If it needs a contrived input or an unlikely chain of events, it is not a finding, unless the harm is High or Critical, or is silent data loss, corruption, or exposure. An issue that is always present, such as a misleading name, passes. For a security issue, assume an attacker will set it off on purpose.
+
+Match the fix to the likelihood. Code that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change.
 
 ### Confidence
 

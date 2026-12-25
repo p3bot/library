@@ -224,7 +224,7 @@ roles: {
 	}
 	"hotseat/member": {
 		module:      "github.com/p3bot/library/roles/hotseat/member@v1"
-		version:     "v1.10.0"
+		version:     "v1.11.0"
 		description: "Hotseat chat member: join, speech, kinds, finding discussion, and the acting seat"
 		tags: ["hotseat", "member", "chat"]
 	}
@@ -368,7 +368,7 @@ tasks: {
 	}
 	"review/correctness": {
 		module:      "github.com/p3bot/library/tasks/review/correctness@v1"
-		version:     "v1.2.0"
+		version:     "v1.3.0"
 		description: "Verify the subject implements intended behaviour precisely, including under concurrency"
 		tags: ["review", "correctness", "logic", "behaviour", "concurrency", "code-quality"]
 	}
@@ -452,13 +452,13 @@ tasks: {
 	}
 	"review/pre-commit": {
 		module:      "github.com/p3bot/library/tasks/review/pre-commit@v2"
-		version:     "v2.5.0"
+		version:     "v2.6.0"
 		description: "Interactive pre-commit review that finds issues in git changes and walks through fixing them"
 		tags: ["review", "pre-commit", "fix", "code-changes", "code-quality"]
 	}
 	"review/multi-agent/orchestrator": {
 		module:      "github.com/p3bot/library/tasks/review/multi-agent/orchestrator@v2"
-		version:     "v2.4.0"
+		version:     "v2.5.0"
 		description: "Orchestrate parallel review agents, consolidate findings, and walk through fixing them"
 		tags: ["review", "orchestration", "multi-agent", "parallel", "fix"]
 	}
@@ -524,7 +524,7 @@ tasks: {
 	}
 	"ticket/review": {
 		module:      "github.com/p3bot/library/tasks/ticket/review@v1"
-		version:     "v1.5.0"
+		version:     "v1.6.0"
 		description: "Review a ticket document against its matched profile"
 		tags: ["ticket", "review", "preparation", "analysis", "tk", "active", "current"]
 	}
@@ -536,7 +536,7 @@ tasks: {
 	}
 	"hotseat/ticket/review": {
 		module:      "github.com/p3bot/library/tasks/hotseat/ticket/review@v1"
-		version:     "v1.10.0"
+		version:     "v1.11.0"
 		description: "Parallel review of one ticket document, each finding discussed and fixed by agreement, then one satisfaction pass over the fixes"
 		tags: ["hotseat", "ticket", "review"]
 	}
@@ -548,7 +548,7 @@ tasks: {
 	}
 	"hotseat/pre-commit/review": {
 		module:      "github.com/p3bot/library/tasks/hotseat/pre-commit/review@v1"
-		version:     "v1.9.0"
+		version:     "v1.10.0"
 		description: "Parallel pre-commit diff review, each finding discussed and fixed by agreement, then one satisfaction pass over the fixes"
 		tags: ["hotseat", "pre-commit", "review"]
 	}
@@ -596,7 +596,7 @@ tasks: {
 	}
 	"design/review": {
 		module:      "github.com/p3bot/library/tasks/design/review@v1"
-		version:     "v1.11.0"
+		version:     "v1.12.0"
 		description: "Review a design document before decompose"
 		tags: ["design", "review", "feature", "analysis", "architecture", "critique"]
 	}
@@ -692,19 +692,19 @@ skills: [string]: schemas.#IndexEntry
 skills: {
 	"finding/one-by-one": {
 		module:      "github.com/p3bot/library/skills/finding/one-by-one@v1"
-		version:     "v1.4.0"
+		version:     "v1.5.0"
 		description: "Walk a list of findings one at a time and resolve each with a principled fix"
 		tags: ["finding", "one-by-one", "workflow", "remediation", "review"]
 	}
 	"finding/satisfaction-check": {
 		module:      "github.com/p3bot/library/skills/finding/satisfaction-check@v1"
-		version:     "v1.1.0"
+		version:     "v1.2.0"
 		description: "Critical fresh-eyes self-review of the work just produced, surfacing what is wrong rather than reassuring"
 		tags: ["finding", "satisfaction-check", "review", "critic", "sat"]
 	}
 	"finding/double-check": {
 		module:      "github.com/p3bot/library/skills/finding/double-check@v1"
-		version:     "v1.1.0"
+		version:     "v1.2.0"
 		description: "Re-evaluate a live recommendation against the principled long-term solution"
 		tags: ["finding", "double-check", "recommendation", "principled", "dc"]
 	}

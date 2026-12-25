@@ -40,6 +40,10 @@ If the reviewer cannot articulate what goes wrong when an item is left unresolve
 
 Before finalising a finding, ask: would I regret not flagging this once implementation is underway and the design is expensive to reverse? If not, drop it.
 
+### Likelihood test
+
+Name what sets the issue off in real use, and how often. If it needs a contrived input or an unlikely chain of events, drop it, unless the harm would be severe, hard to reverse, or silent.
+
 ### Permission to find nothing
 
 Finding no new issues is a valid outcome. A late-run review that produces no findings is evidence the design is sound. Inventing findings to justify the run destroys the signal.

@@ -60,6 +60,7 @@ Remediation guidance:
 - Apply minimal, targeted edits to integrate the resolution. Refactor surrounding code only when required to make the resolution land cleanly
 - If a resolution would be too large or risky to apply inline, recommend `T` when `tk` is available, otherwise leave it for Save or a later pass
 - Keep each fix focused on the issue being addressed and related code
+- Match the fix to the likelihood. Code that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change, and track it as `Skipped`
 
 ### Phase 3: Satisfaction Pass
 
@@ -93,10 +94,11 @@ After all findings have been processed, do a focused re-check on only the code t
 
 The review is a Survey. The ten criteria are places to look for material issues, not a list to empty, and the report does not claim that every item was walked.
 
-There is always something that could be better. Before raising an issue, apply both tests:
+There is always something that could be better. Before raising an issue, apply all three tests:
 
 - Articulation Test: say what goes wrong if the change is committed without the fix. If you cannot, leave it out
 - Regret Filter: ask whether you would regret not raising it after the commit lands. If not, it is not a finding. Record it as `info` when it meets that level below and is still worth knowing, otherwise leave it out
+- Likelihood Test: name what sets the issue off in real use, and how often that happens. Check callers, configuration, and docs for how the code is used. If it needs a contrived input or an unlikely chain of events, it is not a finding, unless the harm is `high` or `critical`, or is silent data loss, corruption, or exposure. Record it as `info` when it is still worth knowing, otherwise leave it out. An issue that is always present, such as a misleading name, passes. For a security issue, assume an attacker will set it off on purpose
 
 Severity is the harm when the issue happens. Rate each of these that applies:
 
@@ -105,13 +107,13 @@ Severity is the harm when the issue happens. Rate each of these that applies:
 - Data Sensitivity: the classification of the data involved
 - User Impact: what the affected user experiences
 
-The worst level among them is the severity. Leave Blast Radius out when every other one is minor, because a trivial issue that reaches everyone is still trivial. Likelihood does not change it, because it depends on how the code is used. It counts only towards `info`.
+The worst level among them is the severity. Leave Blast Radius out when every other one is minor, because a trivial issue that reaches everyone is still trivial. Likelihood does not change it, because it depends on how the code is used. It decides whether the issue is a finding, through the Likelihood Test.
 
 - `critical`: extreme, such as very broad reach, severe user harm, or effectively irreversible
 - `high`: material, such as costly recovery or notable disruption
 - `medium`: limited, such as narrow reach, or recoverable with effort
 - `low`: minor, such as contained or cosmetic impact, or trivial recovery, and worth fixing now
-- `info`: real, but not worth a change now, because the harm is minor, or because it is unlikely in the way this code is used and easy to recover from. Say what use you assumed. When you cannot tell how the code is used, do not count the issue as unlikely. Silent data loss, corruption, or exposure is never `info`. Unrelated changes in one commit are also `info`
+- `info`: real, but not worth a change now, because the harm is minor, or because it fails the Likelihood Test. Say what use you assumed. When you cannot tell how the code is used, do not count the issue as unlikely. `high` or `critical` harm, and silent data loss, corruption, or exposure, are never `info`. Unrelated changes in one commit are also `info`
 
 State confidence beside severity. Neither one moves the other:
 
@@ -351,7 +353,7 @@ Open with the smallest concrete instance that shows the problem, then explain it
 1. Establish what correct looks like and show the break against it. Where the code runs, that is a command and its output, a call and its return, or a request and its response, with the expected value alongside — `ParseDuration("500ms") → 0s (want 500ms)`. Where the change is structural and produces no output, it is the scenario it would break, in plain language. Contrast two cases when the behaviour is conditional; the contrast is usually what makes the break obvious
 2. Give the Simple Explanation — one or two sentences in everyday language naming the problem, so the reader has the gist before any cause chain
 3. Say what causes it, in the same terms
-4. Say what it costs
+4. Say what sets it off in real use, how often, and what it costs
 
 Writing rules:
 
@@ -379,7 +381,7 @@ reader can restate it without reading Details. No cause chain, no options.>
 
 **Details**
 
-<continuous prose: what causes it and what it costs, in the same plain terms as
+<continuous prose: what causes it, what sets it off and how often, and what it costs, in the same plain terms as
 the instance above. As long as it needs to be to land, and no longer.>
 
 **Decision**

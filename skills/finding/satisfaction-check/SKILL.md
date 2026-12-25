@@ -32,14 +32,14 @@ Scale the lenses to what changed — a prose edit has no concurrency surface, a 
 
 - Does the work actually do what was asked, end to end? Are there requirements quietly dropped or only half-met?
 - Are there half-finished implementations, stubs, placeholder values, or TODO/FIXME markers left behind?
-- Are there hidden assumptions, silent failures, swallowed errors, "this can't happen" branches, or unhandled edge and boundary cases?
+- Are there hidden assumptions, silent failures, swallowed errors, "this can't happen" branches, or unhandled edge and boundary cases that can happen in real use?
 - Off-by-one, wrong operator, inverted condition, wrong order of operations — the small logic errors that survive a confident read.
 
 ### Tests and verification
 
 - Is everything that can be tested, tested? Do the tests cover the behaviour, not just execute the code for coverage's sake?
 - Were the tests actually run, and did they pass? If a step was skipped or a suite not run, say so plainly.
-- Are edge cases and failure paths tested, or only the happy path?
+- Are the edge cases and failure paths that can happen in real use tested, or only the happy path?
 - Is the production code testable, or did its shape force the tests to be shallow?
 
 ### Principled quality
@@ -57,6 +57,15 @@ Scale the lenses to what changed — a prose edit has no concurrency surface, a 
 - Blast radius: anything irreversible, production-affecting, or destructive that was done without enough care or confirmation?
 - Would future-you regret any of these decisions?
 
+## Likelihood
+
+Apply this to every finding before it goes in the table. Leave out one that fails:
+
+- Likelihood Test: name what sets the issue off in real use, and how often that happens. Check callers, configuration, and docs for how the code is used. If it needs a contrived input or an unlikely chain of events, it is not a finding, unless the harm is `high` or `critical`, or is silent data loss, corruption, or exposure. An issue that is always present, such as a misleading name, passes. For a security issue, assume an attacker will set it off on purpose.
+- When you cannot tell how the code is used after checking, do not count the issue as unlikely. Say what is unknown.
+- Match the fix to the likelihood. Code that guards against a rare case is a permanent cost. When that cost outweighs the harm, recommend no change, or leave the finding out.
+- For a document, prompt, or spec, real use is a reader following it. Apply the same test to the scenario that misleads them.
+
 ## Standards the work is held to
 
 These are the same standards one-by-one applies when fixing, stated here as the bar the review measures against. A finding is a gap between the work and one of these.
@@ -68,7 +77,7 @@ The bar is the principled long-term solution, not the smallest-diff resolution.
 - Land at the root of the problem, not the symptom. A fix to the assertion that surfaced a bug, rather than the broken invariant, is a finding.
 - Names are contracts. A misleading or stale name is a defect equal in weight to a bug.
 - Abstractions earn their place by reducing total complexity now. Three similar lines today beat a speculative abstraction for a fourth variant that may never arrive — and the reverse, copy-paste that should have been consolidated, is equally a finding.
-- Errors and edge cases get the same care as the happy path. Fail loud; flag any swallowed exception or silent failure.
+- Errors and edge cases that can happen in real use get the same care as the happy path. Fail loud; flag any swallowed exception or silent failure.
 
 ### Agent-time
 
